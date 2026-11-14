@@ -1,0 +1,126 @@
+@model TechStore.ViewModels.LoginVM
+@{
+    ViewData["Title"] = "Đăng nhập tài khoản";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+            <!-- Nav Switch Tabs: Đăng nhập / Đăng ký -->
+            <div class="d-flex p-1 bg-white rounded-pill shadow-sm mb-4 border">
+                <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" 
+                   class="btn btn-primary rounded-pill flex-fill fw-bold py-2 shadow-sm">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                </a>
+                <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" 
+                   class="btn btn-light rounded-pill flex-fill fw-semibold py-2 text-muted">
+                    <i class="bi bi-person-plus me-1"></i>Đăng ký
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="brand-logo-icon rounded-3 d-inline-flex align-items-center justify-content-center text-white mb-3" style="width: 52px; height: 52px;">
+                            <i class="bi bi-cpu-fill fs-3"></i>
+                        </div>
+                        <h4 class="fw-bold mb-1" style="color: #0f172a;">Chào mừng trở lại!</h4>
+                        <p class="text-muted small">Đăng nhập để theo dõi đơn hàng và nhận nhiều ưu đãi độc quyền.</p>
+                    </div>
+
+                    <form asp-action="Login" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 rounded-3 small py-2 mb-3" role="alert"></div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-semibold small text-slate-700">Địa chỉ Email <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 rounded-start-3 text-muted">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input asp-for="Email" class="form-control rounded-end-3 border-start-0 py-2" placeholder="name@example.com" autofocus />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label asp-for="Password" class="form-label fw-semibold small text-slate-700 mb-0">Mật khẩu <span class="text-danger">*</span></label>
+                                <a href="javascript:void(0)" class="text-primary small text-decoration-none" onclick="alert('Vui lòng liên hệ hotline 1800 6868 hoặc quản trị viên để khôi phục mật khẩu.');">
+                                    Quên mật khẩu?
+                                </a>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 rounded-start-3 text-muted">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input asp-for="Password" id="passwordInput" class="form-control border-start-0 border-end-0 py-2" placeholder="Nhập mật khẩu của bạn" />
+                                <button type="button" class="btn btn-light border border-start-0 rounded-end-3 text-muted" id="togglePasswordBtn">
+                                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <!-- Remember Me -->
+                        <div class="mb-4 form-check">
+                            <input asp-for="RememberMe" class="form-check-input" id="rememberMeCheck" />
+                            <label class="form-check-label small text-muted" for="rememberMeCheck">
+                                Duy trì đăng nhập (Ghi nhớ trong 14 ngày)
+                            </label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Đăng nhập ngay</span>
+                        </button>
+                    </form>
+
+                    <!-- Gợi ý tài khoản demo -->
+                    <div class="mt-4 p-3 bg-light rounded-3 border small">
+                        <div class="fw-bold text-slate-700 mb-1 d-flex align-items-center gap-1">
+                            <i class="bi bi-info-circle-fill text-primary"></i> Tài khoản mẫu thử nghiệm:
+                        </div>
+                        <div class="text-muted">
+                            <span class="badge bg-danger-subtle text-danger me-1">Admin</span> <code>admin@techstore.vn</code> / <code>Admin@123</code>
+                        </div>
+                        <div class="text-muted mt-1">
+                            <span class="badge bg-primary-subtle text-primary me-1">Khách</span> <code>khachhang@gmail.com</code> / <code>Customer@123</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light border-0 py-3 text-center small text-muted">
+                    Chưa có tài khoản TechStore? 
+                    <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-primary fw-bold text-decoration-none">
+                        Đăng ký tài khoản mới <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('togglePasswordBtn')?.addEventListener('click', function () {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('togglePasswordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgMouse" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f19" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="mouseBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="neonCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bgMouse)" rx="12"/>
+  
+  <!-- Glow ring -->
+  <circle cx="250" cy="180" r="110" fill="#06b6d4" opacity="0.12" filter="blur(25px)"/>
+
+  <!-- Mouse Contour -->
+  <path d="M 250,55 C 295,55 330,100 330,190 C 330,265 295,295 250,295 C 205,295 170,265 170,190 C 170,100 205,55 250,55 Z" fill="url(#mouseBody)" stroke="#475569" stroke-width="2.5"/>
+
+  <!-- Split line & Scroll Wheel -->
+  <line x1="250" y1="55" x2="250" y2="140" stroke="#0f172a" stroke-width="3"/>
+  <rect x="243" y="80" width="14" height="42" rx="7" fill="#0f172a" stroke="url(#neonCyan)" stroke-width="2"/>
+  
+  <!-- Side Buttons -->
+  <path d="M 170,150 C 166,160 166,180 170,190" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Logo emblem -->
+  <circle cx="250" cy="225" r="16" fill="none" stroke="url(#neonCyan)" stroke-width="2.5"/>
+  <path d="M 245,225 L 255,225 M 250,220 L 250,230" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Label -->
+  <text x="250" y="340" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#38bdf8" text-anchor="middle" letter-spacing="1">ESPORTS WIRELESS GAMING MOUSE</text>
+</svg>

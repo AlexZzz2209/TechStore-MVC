@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgLaptop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="screenGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff0055" />
+      <stop offset="50%" stop-color="#7928ca" />
+      <stop offset="100%" stop-color="#00dfd8" />
+    </linearGradient>
+    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bgLaptop)" rx="12"/>
+  
+  <!-- Ambient light -->
+  <circle cx="250" cy="180" r="140" fill="#2563eb" opacity="0.15" filter="blur(30px)"/>
+
+  <!-- Laptop Screen -->
+  <rect x="90" y="55" width="320" height="205" rx="10" fill="url(#metalGrad)" stroke="#475569" stroke-width="2"/>
+  <rect x="105" y="70" width="290" height="175" rx="5" fill="#020617"/>
+  <!-- Display Wallpaper -->
+  <rect x="108" y="73" width="284" height="169" rx="3" fill="url(#screenGlow)" opacity="0.9"/>
+  <!-- ROG / Tech cyber pattern on screen -->
+  <path d="M 120,220 L 220,100 L 290,160 L 380,85" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.7"/>
+  <text x="250" y="160" font-family="'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="28" fill="#ffffff" text-anchor="middle" letter-spacing="3">ROG GAMING</text>
+  <text x="250" y="185" font-family="'Segoe UI', Roboto, sans-serif" font-size="13" fill="#ffffff" text-anchor="middle" opacity="0.9">RTX 40-SERIES | 240Hz</text>
+
+  <!-- Keyboard Base -->
+  <path d="M 40,265 L 460,265 L 430,305 L 70,305 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <!-- RGB Underglow -->
+  <path d="M 65,302 L 435,302" stroke="#00dfd8" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  <!-- Touchpad -->
+  <rect x="215" y="278" width="70" height="20" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  
+  <!-- Model Tag -->
+  <text x="250" y="345" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#38bdf8" text-anchor="middle" letter-spacing="1">GAMING LAPTOP HIGH PERFORMANCE</text>
+</svg>

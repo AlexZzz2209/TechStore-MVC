@@ -1,0 +1,463 @@
+@model TechStore.ViewModels.ProductListVM
+@{
+    ViewData["Title"] = "Danh Sách Sản Phẩm - TechStore";
+    var currentFilter = Model.Filter;
+}
+
+<div class="container my-4">
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">
+                @if (Model.SelectedCategory != null)
+                {
+                    <a asp-controller="Product" asp-action="Index" class="text-decoration-none text-muted">Sản phẩm</a>
+                }
+                else
+                {
+                    <span>Tất cả sản phẩm</span>
+                }
+            </li>
+            @if (Model.SelectedCategory != null)
+            {
+                <li class="breadcrumb-item active" aria-current="page">@Model.SelectedCategory.CategoryName</li>
+            }
+        </ol>
+    </nav>
+
+    <!-- HEADER TITLE & FILTER STATUS -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                @if (Model.SelectedCategory != null)
+                {
+                    @Model.SelectedCategory.CategoryName
+                }
+                else if (Model.SelectedBrand != null)
+                {
+                    <span>Sản phẩm @Model.SelectedBrand.BrandName</span>
+                }
+                else if (!string.IsNullOrWhiteSpace(currentFilter.Search))
+                {
+                    <span>Kết quả tìm kiếm cho: "@currentFilter.Search"</span>
+                }
+                else
+                {
+                    <span>Tất Cả Thiết Bị Công Nghệ</span>
+                }
+            </h2>
+            <p class="text-muted small mb-0">Tìm thấy <span class="fw-bold text-primary">@Model.TotalItems</span> sản phẩm phù hợp</p>
+        </div>
+
+        <!-- SẮP XẾP DROPDOWN & MOBILE FILTER TOGGLE -->
+        <div class="d-flex align-items-center gap-2">
+            <!-- Nút bật filter trên mobile -->
+            <button class="btn btn-outline-dark d-lg-none rounded-pill px-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterOffcanvas">
+                <i class="bi bi-funnel me-1"></i> Bộ lọc (@( (string.IsNullOrEmpty(currentFilter.CategorySlug) ? 0 : 1) + (string.IsNullOrEmpty(currentFilter.BrandSlug) ? 0 : 1) + (currentFilter.PriceRange != "all" && !string.IsNullOrEmpty(currentFilter.PriceRange) ? 1 : 0) ))
+            </button>
+
+            <!-- Sắp xếp form -->
+            <form method="get" asp-controller="Product" asp-action="Index" id="sortForm" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="categorySlug" value="@currentFilter.CategorySlug" />
+                <input type="hidden" name="brandSlug" value="@currentFilter.BrandSlug" />
+                <input type="hidden" name="priceRange" value="@currentFilter.PriceRange" />
+                <input type="hidden" name="search" value="@currentFilter.Search" />
+                <input type="hidden" name="page" value="1" />
+
+                <label for="sortBySelect" class="text-muted small d-none d-sm-inline text-nowrap">Sắp xếp theo:</label>
+                <select name="sortBy" id="sortBySelect" class="form-select form-select-sm rounded-pill border-secondary-subtle" onchange="document.getElementById('sortForm').submit();">
+                    <option value="newest" selected="@(currentFilter.SortBy == "newest" || string.IsNullOrEmpty(currentFilter.SortBy))">Mới nhất</option>
+                    <option value="price-asc" selected="@(currentFilter.SortBy == "price-asc")">Giá tăng dần</option>
+                    <option value="price-desc" selected="@(currentFilter.SortBy == "price-desc")">Giá giảm dần</option>
+                    <option value="name-asc" selected="@(currentFilter.SortBy == "name-asc")">Tên A - Z</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <!-- ACTIVE FILTERS TAGS BAR -->
+    @if (!string.IsNullOrEmpty(currentFilter.CategorySlug) || !string.IsNullOrEmpty(currentFilter.BrandSlug) || (currentFilter.PriceRange != "all" && !string.IsNullOrEmpty(currentFilter.PriceRange)) || !string.IsNullOrEmpty(currentFilter.Search))
+    {
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted me-1"><i class="bi bi-funnel-fill text-primary"></i> Đang lọc theo:</span>
+
+            @if (!string.IsNullOrEmpty(currentFilter.Search))
+            {
+                <span class="badge bg-white text-dark border rounded-pill px-3 py-2">
+                    Từ khóa: "@currentFilter.Search"
+                    <a asp-controller="Product" asp-action="Index"
+                       asp-route-categorySlug="@currentFilter.CategorySlug"
+                       asp-route-brandSlug="@currentFilter.BrandSlug"
+                       asp-route-priceRange="@currentFilter.PriceRange"
+                       asp-route-sortBy="@currentFilter.SortBy"
+                       class="text-danger ms-1 text-decoration-none">&times;</a>
+                </span>
+            }
+
+            @if (Model.SelectedCategory != null)
+            {
+                <span class="badge bg-white text-dark border rounded-pill px-3 py-2">
+                    Danh mục: @Model.SelectedCategory.CategoryName
+                    <a asp-controller="Product" asp-action="Index"
+                       asp-route-brandSlug="@currentFilter.BrandSlug"
+                       asp-route-priceRange="@currentFilter.PriceRange"
+                       asp-route-search="@currentFilter.Search"
+                       asp-route-sortBy="@currentFilter.SortBy"
+                       class="text-danger ms-1 text-decoration-none">&times;</a>
+                </span>
+            }
+
+            @if (Model.SelectedBrand != null)
+            {
+                <span class="badge bg-white text-dark border rounded-pill px-3 py-2">
+                    Thương hiệu: @Model.SelectedBrand.BrandName
+                    <a asp-controller="Product" asp-action="Index"
+                       asp-route-categorySlug="@currentFilter.CategorySlug"
+                       asp-route-priceRange="@currentFilter.PriceRange"
+                       asp-route-search="@currentFilter.Search"
+                       asp-route-sortBy="@currentFilter.SortBy"
+                       class="text-danger ms-1 text-decoration-none">&times;</a>
+                </span>
+            }
+
+            @if (currentFilter.PriceRange != "all" && !string.IsNullOrEmpty(currentFilter.PriceRange))
+            {
+                var priceText = currentFilter.PriceRange switch
+                {
+                    "under-5m" => "Dưới 5 triệu",
+                    "5m-15m" => "5 - 15 triệu",
+                    "15m-30m" => "15 - 30 triệu",
+                    "above-30m" => "Trên 30 triệu",
+                    _ => currentFilter.PriceRange
+                };
+                <span class="badge bg-white text-dark border rounded-pill px-3 py-2">
+                    Mức giá: @priceText
+                    <a asp-controller="Product" asp-action="Index"
+                       asp-route-categorySlug="@currentFilter.CategorySlug"
+                       asp-route-brandSlug="@currentFilter.BrandSlug"
+                       asp-route-search="@currentFilter.Search"
+                       asp-route-sortBy="@currentFilter.SortBy"
+                       class="text-danger ms-1 text-decoration-none">&times;</a>
+                </span>
+            }
+
+            <a asp-controller="Product" asp-action="Index" class="btn btn-link btn-sm text-danger text-decoration-none p-0 ms-auto">
+                <i class="bi bi-x-circle me-1"></i>Xóa tất cả bộ lọc
+            </a>
+        </div>
+    }
+
+    <!-- MAIN LAYOUT: SIDEBAR + PRODUCT GRID -->
+    <div class="row g-4">
+        <!-- SIDEBAR FILTER (DESKTOP) -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="filter-sidebar sticky-top" style="top: 90px; z-index: 10;">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-header bg-dark text-white py-3 px-4 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="bi bi-sliders me-2 text-primary"></i>Bộ Lọc Sản Phẩm</span>
+                        <a asp-controller="Product" asp-action="Index" class="text-slate-400 small text-decoration-none hover-white">
+                            Làm mới
+                        </a>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="get" asp-controller="Product" asp-action="Index" id="sidebarFilterForm">
+                            <input type="hidden" name="sortBy" value="@currentFilter.SortBy" />
+                            <input type="hidden" name="page" value="1" />
+
+                            <!-- TÌM KIẾM TỪ KHÓA -->
+                            <div class="filter-group mb-4">
+                                <label class="fw-bold small text-uppercase text-secondary mb-2 d-block">
+                                    <i class="bi bi-search me-1"></i>Từ khóa tìm kiếm
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" name="search" class="form-control form-control-sm rounded-start-pill" 
+                                           placeholder="Nhập tên sản phẩm..." value="@currentFilter.Search" />
+                                    <button class="btn btn-primary btn-sm rounded-end-pill px-3" type="submit">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- DANH MỤC SẢN PHẨM -->
+                            <div class="filter-group mb-4 pb-3 border-bottom">
+                                <label class="fw-bold small text-uppercase text-secondary mb-2 d-block">
+                                    <i class="bi bi-grid me-1"></i>Danh Mục
+                                </label>
+                                <div class="filter-options-list d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="categorySlug" id="cat_all" value="" 
+                                               checked="@(string.IsNullOrEmpty(currentFilter.CategorySlug))" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer d-flex justify-content-between" for="cat_all">
+                                            <span>Tất cả danh mục</span>
+                                        </label>
+                                    </div>
+                                    @foreach (var cat in Model.Categories)
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input filter-radio" type="radio" name="categorySlug" id="cat_@cat.CategoryId" value="@cat.Slug"
+                                                   checked="@cat.IsSelected" onchange="this.form.submit()">
+                                            <label class="form-check-label small cursor-pointer d-flex justify-content-between align-items-center w-100 pe-2" for="cat_@cat.CategoryId">
+                                                <span class="@(cat.IsSelected ? "fw-bold text-primary" : "")">@cat.CategoryName</span>
+                                                <span class="badge bg-light text-muted border rounded-pill">@cat.ProductCount</span>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- THƯƠNG HIỆU -->
+                            <div class="filter-group mb-4 pb-3 border-bottom">
+                                <label class="fw-bold small text-uppercase text-secondary mb-2 d-block">
+                                    <i class="bi bi-shield-shaded me-1"></i>Thương Hiệu
+                                </label>
+                                <div class="filter-options-list d-flex flex-column gap-2" style="max-height: 200px; overflow-y: auto;">
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="brandSlug" id="brand_all" value="" 
+                                               checked="@(string.IsNullOrEmpty(currentFilter.BrandSlug))" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer" for="brand_all">
+                                            Tất cả thương hiệu
+                                        </label>
+                                    </div>
+                                    @foreach (var br in Model.Brands)
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input filter-radio" type="radio" name="brandSlug" id="brand_@br.BrandId" value="@br.Slug"
+                                                   checked="@br.IsSelected" onchange="this.form.submit()">
+                                            <label class="form-check-label small cursor-pointer d-flex justify-content-between align-items-center w-100 pe-2" for="brand_@br.BrandId">
+                                                <span class="@(br.IsSelected ? "fw-bold text-primary" : "")">@br.BrandName</span>
+                                                <span class="badge bg-light text-muted border rounded-pill">@br.ProductCount</span>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- KHOẢNG GIÁ -->
+                            <div class="filter-group mb-4">
+                                <label class="fw-bold small text-uppercase text-secondary mb-2 d-block">
+                                    <i class="bi bi-cash-stack me-1"></i>Khoảng Giá
+                                </label>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="priceRange" id="pr_all" value="all" 
+                                               checked="@(currentFilter.PriceRange == "all" || string.IsNullOrEmpty(currentFilter.PriceRange))" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer" for="pr_all">Tất cả mức giá</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="priceRange" id="pr_u5m" value="under-5m" 
+                                               checked="@(currentFilter.PriceRange == "under-5m")" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer" for="pr_u5m">Dưới 5 triệu</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="priceRange" id="pr_5_15m" value="5m-15m" 
+                                               checked="@(currentFilter.PriceRange == "5m-15m")" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer" for="pr_5_15m">5 triệu - 15 triệu</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="priceRange" id="pr_15_30m" value="15m-30m" 
+                                               checked="@(currentFilter.PriceRange == "15m-30m")" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer" for="pr_15_30m">15 triệu - 30 triệu</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input filter-radio" type="radio" name="priceRange" id="pr_a30m" value="above-30m" 
+                                               checked="@(currentFilter.PriceRange == "above-30m")" onchange="this.form.submit()">
+                                        <label class="form-check-label small cursor-pointer" for="pr_a30m">Trên 30 triệu</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ACTION BUTTONS -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary rounded-pill fw-semibold btn-sm py-2">
+                                    <i class="bi bi-funnel-fill me-1"></i>Áp dụng bộ lọc
+                                </button>
+                                <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary rounded-pill btn-sm py-2">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Xóa bộ lọc
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT GRID (RIGHT CONTENT) -->
+        <div class="col-lg-9">
+            @if (Model.Products.Any())
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col">
+                            @await Html.PartialAsync("_ProductCard", product)
+                        </div>
+                    }
+                </div>
+
+                <!-- PHÂN TRANG (PAGINATION) -->
+                @if (Model.TotalPages > 1)
+                {
+                    <nav aria-label="Page navigation" class="mt-5">
+                        <ul class="pagination justify-content-center">
+                            <!-- Nút Trước -->
+                            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                                <a class="page-link rounded-pill-start" asp-controller="Product" asp-action="Index"
+                                   asp-route-page="@(Model.CurrentPage - 1)"
+                                   asp-route-categorySlug="@currentFilter.CategorySlug"
+                                   asp-route-brandSlug="@currentFilter.BrandSlug"
+                                   asp-route-priceRange="@currentFilter.PriceRange"
+                                   asp-route-search="@currentFilter.Search"
+                                   asp-route-sortBy="@currentFilter.SortBy">
+                                    <i class="bi bi-chevron-left"></i> Trước
+                                </a>
+                            </li>
+
+                            <!-- Các số trang -->
+                            @for (int p = 1; p <= Model.TotalPages; p++)
+                            {
+                                <li class="page-item @(p == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-controller="Product" asp-action="Index"
+                                       asp-route-page="@p"
+                                       asp-route-categorySlug="@currentFilter.CategorySlug"
+                                       asp-route-brandSlug="@currentFilter.BrandSlug"
+                                       asp-route-priceRange="@currentFilter.PriceRange"
+                                       asp-route-search="@currentFilter.Search"
+                                       asp-route-sortBy="@currentFilter.SortBy">
+                                        @p
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- Nút Sau -->
+                            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link rounded-pill-end" asp-controller="Product" asp-action="Index"
+                                   asp-route-page="@(Model.CurrentPage + 1)"
+                                   asp-route-categorySlug="@currentFilter.CategorySlug"
+                                   asp-route-brandSlug="@currentFilter.BrandSlug"
+                                   asp-route-priceRange="@currentFilter.PriceRange"
+                                   asp-route-search="@currentFilter.Search"
+                                   asp-route-sortBy="@currentFilter.SortBy">
+                                    Sau <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <!-- EMPTY STATE -->
+                <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-4 bg-white">
+                    <div class="empty-icon-wrapper mx-auto mb-3 text-secondary">
+                        <i class="bi bi-search" style="font-size: 3.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Không tìm thấy sản phẩm phù hợp</h4>
+                    <p class="text-muted mx-auto" style="max-width: 480px;">
+                        Rất tiếc, chúng tôi không tìm thấy thiết bị nào khớp với tiêu chí lọc hoặc từ khóa của bạn. Hãy thử thay đổi mức giá hoặc xóa bớt tiêu chí lọc.
+                    </p>
+                    <div class="mt-3">
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                            <i class="bi bi-arrow-repeat me-1"></i> Xem tất cả sản phẩm
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- OFFCANVAS CHO MOBILE FILTER -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileFilterOffcanvas" aria-labelledby="mobileFilterLabel">
+    <div class="offcanvas-header bg-dark text-white">
+        <h5 class="offcanvas-title fw-bold" id="mobileFilterLabel">
+            <i class="bi bi-funnel me-1 text-primary"></i> Bộ Lọc Sản Phẩm
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-4">
+        <form method="get" asp-controller="Product" asp-action="Index">
+            <input type="hidden" name="sortBy" value="@currentFilter.SortBy" />
+
+            <!-- Từ khóa -->
+            <div class="mb-4">
+                <label class="form-label fw-bold small text-uppercase">Từ khóa</label>
+                <input type="text" name="search" class="form-control rounded-pill" value="@currentFilter.Search" placeholder="Tìm sản phẩm..." />
+            </div>
+
+            <!-- Danh mục -->
+            <div class="mb-4">
+                <label class="form-label fw-bold small text-uppercase">Danh mục</label>
+                <div class="d-flex flex-column gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="categorySlug" id="m_cat_all" value="" checked="@(string.IsNullOrEmpty(currentFilter.CategorySlug))">
+                        <label class="form-check-label" for="m_cat_all">Tất cả danh mục</label>
+                    </div>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categorySlug" id="m_cat_@cat.CategoryId" value="@cat.Slug" checked="@cat.IsSelected">
+                            <label class="form-check-label d-flex justify-content-between" for="m_cat_@cat.CategoryId">
+                                <span>@cat.CategoryName</span>
+                                <span class="badge bg-light text-muted border">@cat.ProductCount</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Thương hiệu -->
+            <div class="mb-4">
+                <label class="form-label fw-bold small text-uppercase">Thương hiệu</label>
+                <div class="d-flex flex-column gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="brandSlug" id="m_brand_all" value="" checked="@(string.IsNullOrEmpty(currentFilter.BrandSlug))">
+                        <label class="form-check-label" for="m_brand_all">Tất cả thương hiệu</label>
+                    </div>
+                    @foreach (var br in Model.Brands)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="brandSlug" id="m_brand_@br.BrandId" value="@br.Slug" checked="@br.IsSelected">
+                            <label class="form-check-label d-flex justify-content-between" for="m_brand_@br.BrandId">
+                                <span>@br.BrandName</span>
+                                <span class="badge bg-light text-muted border">@br.ProductCount</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Khoảng giá -->
+            <div class="mb-4">
+                <label class="form-label fw-bold small text-uppercase">Khoảng giá</label>
+                <div class="d-flex flex-column gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="priceRange" id="m_pr_all" value="all" checked="@(currentFilter.PriceRange == "all" || string.IsNullOrEmpty(currentFilter.PriceRange))">
+                        <label class="form-check-label" for="m_pr_all">Tất cả mức giá</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="priceRange" id="m_pr_u5m" value="under-5m" checked="@(currentFilter.PriceRange == "under-5m")">
+                        <label class="form-check-label" for="m_pr_u5m">Dưới 5 triệu</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="priceRange" id="m_pr_5_15m" value="5m-15m" checked="@(currentFilter.PriceRange == "5m-15m")">
+                        <label class="form-check-label" for="m_pr_5_15m">5 - 15 triệu</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="priceRange" id="m_pr_15_30m" value="15m-30m" checked="@(currentFilter.PriceRange == "15m-30m")">
+                        <label class="form-check-label" for="m_pr_15_30m">15 - 30 triệu</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="priceRange" id="m_pr_a30m" value="above-30m" checked="@(currentFilter.PriceRange == "above-30m")">
+                        <label class="form-check-label" for="m_pr_a30m">Trên 30 triệu</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill py-2 fw-semibold">Áp dụng</button>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary rounded-pill py-2">Xóa bộ lọc</a>
+            </div>
+        </form>
+    </div>
+</div>

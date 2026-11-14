@@ -1,0 +1,671 @@
+@model TechStore.ViewModels.ProductDetailVM
+@{
+    ViewData["Title"] = Model.ProductName;
+    var defaultVar = Model.DefaultVariant;
+    var isOutOfStock = defaultVar == null || defaultVar.StockQuantity <= 0;
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Product" asp-action="Index" asp-route-categorySlug="@Model.CategorySlug" class="text-decoration-none">
+                    @Model.CategoryName
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width: 350px;">
+                @Model.ProductName
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Main Product Section -->
+    <div class="row g-4 mb-5">
+        <!-- Cột trái: Thư viện hình ảnh sản phẩm -->
+        <div class="col-lg-5">
+            <div class="product-detail-gallery sticky-top" style="top: 85px; z-index: 10;">
+                <div class="main-img-box border shadow-sm p-4 position-relative mb-3">
+                    <!-- Badges -->
+                    <div class="position-absolute top-0 start-0 p-3 d-flex flex-column gap-2 z-2">
+                        <span id="displayDiscountBadge" class="badge bg-danger text-white rounded-pill px-3 py-2 fw-semibold shadow-sm @(defaultVar?.DiscountPercent > 0 ? "" : "d-none")">
+                            <i class="bi bi-tag-fill me-1"></i><span id="discountPercentText">-@(defaultVar?.DiscountPercent)%</span>
+                        </span>
+                        @if (Model.IsFeatured)
+                        {
+                            <span class="badge bg-gradient-primary text-white rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-lightning-charge-fill me-1"></i>Nổi bật
+                            </span>
+                        }
+                    </div>
+
+                    <!-- Main Image Preview -->
+                    <img id="mainProductImg" 
+                         src="@(string.IsNullOrWhiteSpace(defaultVar?.ImageUrl) ? (!string.IsNullOrWhiteSpace(Model.MainImageUrl) ? Model.MainImageUrl : "/images/placeholder.svg") : defaultVar.ImageUrl)" 
+                         alt="@Model.ProductName" 
+                         class="img-fluid"
+                         onerror="this.onerror=null; this.src='/images/placeholder.svg';" />
+                </div>
+
+                <!-- Thumbnails Gallery (Ảnh chính + Ảnh biến thể) -->
+                @{
+                    var galleryImages = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(Model.MainImageUrl))
+                    {
+                        galleryImages.Add(Model.MainImageUrl);
+                    }
+                    foreach (var v in Model.Variants.Where(v => !string.IsNullOrWhiteSpace(v.ImageUrl)))
+                    {
+                        if (!galleryImages.Contains(v.ImageUrl!))
+                        {
+                            galleryImages.Add(v.ImageUrl!);
+                        }
+                    }
+                }
+
+                @if (galleryImages.Count > 1)
+                {
+                    <div class="d-flex flex-wrap gap-2 justify-content-center" id="thumbnailGallery">
+                        @for (int i = 0; i < galleryImages.Count; i++)
+                        {
+                            var imgUrl = galleryImages[i];
+                            <button type="button" class="thumb-img-btn @(i == 0 ? "active" : "")" data-src="@imgUrl">
+                                <img src="@imgUrl" alt="Thumbnail @i" onerror="this.onerror=null; this.src='/images/placeholder.svg';" />
+                            </button>
+                        }
+                    </div>
+                }
+
+                <!-- Cam kết chất lượng / Uy tín cửa hàng -->
+                <div class="mt-4 p-3 bg-white border rounded-4 shadow-sm">
+                    <div class="row g-2 text-center small text-slate-700">
+                        <div class="col-6 p-2 border-end border-bottom">
+                            <i class="bi bi-shield-check text-success fs-5 d-block mb-1"></i>
+                            <span class="fw-semibold">100% Chính hãng</span>
+                        </div>
+                        <div class="col-6 p-2 border-bottom">
+                            <i class="bi bi-truck text-primary fs-5 d-block mb-1"></i>
+                            <span class="fw-semibold">Giao hàng toàn quốc</span>
+                        </div>
+                        <div class="col-6 p-2 border-end">
+                            <i class="bi bi-arrow-repeat text-info fs-5 d-block mb-1"></i>
+                            <span class="fw-semibold">1 đổi 1 trong 30 ngày</span>
+                        </div>
+                        <div class="col-6 p-2">
+                            <i class="bi bi-tools text-warning fs-5 d-block mb-1"></i>
+                            <span class="fw-semibold">Bảo hành 12-24 tháng</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Thông tin sản phẩm, chọn biến thể & Mua hàng -->
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                <!-- Brand & Category & SKU -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <a asp-controller="Product" asp-action="Index" asp-route-brandSlug="@Model.BrandSlug" 
+                           class="badge bg-light text-primary border text-decoration-none fw-bold px-2 py-1">
+                            @Model.BrandName
+                        </a>
+                        <span class="text-muted">|</span>
+                        <a asp-controller="Product" asp-action="Index" asp-route-categorySlug="@Model.CategorySlug" 
+                           class="text-muted small text-decoration-none hover-primary">
+                            @Model.CategoryName
+                        </a>
+                    </div>
+                    <div class="small text-muted">
+                        Mã SKU: <strong id="displaySku" class="text-dark">@(defaultVar?.Sku ?? "N/A")</strong>
+                    </div>
+                </div>
+
+                <!-- Product Name -->
+                <h2 class="fw-bold mb-3" style="color: #0f172a; line-height: 1.3;">@Model.ProductName</h2>
+
+                <!-- Short Description -->
+                @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+                {
+                    <p class="text-muted small mb-4" style="line-height: 1.6;">
+                        @Model.ShortDescription
+                    </p>
+                }
+
+                <!-- Pricing Box (Tự động nhảy giá mượt mà khi chọn biến thể) -->
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <div class="d-flex flex-wrap align-items-baseline gap-3">
+                        <div class="fs-2 fw-bold text-danger lh-1">
+                            <span id="displayPrice">@(defaultVar != null ? defaultVar.Price.ToString("N0") : "0")</span> <span class="fs-5">đ</span>
+                        </div>
+
+                        @{
+                            var hasDiscount = defaultVar?.OriginalPrice.HasValue == true && defaultVar.OriginalPrice.Value > defaultVar.Price;
+                        }
+                        <div id="displayOriginalPriceWrapper" class="@(hasDiscount ? "" : "d-none") text-muted text-decoration-line-through fs-5">
+                            <span id="displayOriginalPrice">@(hasDiscount ? defaultVar!.OriginalPrice!.Value.ToString("N0") : "")</span> đ
+                        </div>
+
+                        <div id="displaySavingsWrapper" class="@(hasDiscount ? "" : "d-none") small text-success fw-semibold">
+                            (Tiết kiệm: <span id="displaySavingsAmount">@(hasDiscount ? (defaultVar!.OriginalPrice!.Value - defaultVar.Price).ToString("N0") : "")</span> đ)
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái kho hàng -->
+                    <div class="mt-3 pt-2 border-top d-flex align-items-center gap-2">
+                        <span class="small text-muted">Tình trạng:</span>
+                        <span id="stockStatusBadge" class="badge rounded-pill px-3 py-1 @(isOutOfStock ? "bg-secondary text-white" : "bg-success-subtle text-success border border-success-subtle")">
+                            <i class="bi @(isOutOfStock ? "bi-x-circle" : "bi-check-circle-fill") me-1"></i>
+                            <span id="stockStatusText">@(isOutOfStock ? "Tạm hết hàng" : "Còn hàng")</span>
+                        </span>
+                        <span id="stockCountBadge" class="small text-muted @(isOutOfStock ? "d-none" : "")">
+                            (Còn <strong id="displayStockQuantity" class="text-dark">@(defaultVar?.StockQuantity ?? 0)</strong> sản phẩm)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Danh sách Biến thể (ProductVariants: Màu sắc, Cấu hình) -->
+                @if (Model.Variants.Any())
+                {
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase text-slate-700 d-flex justify-content-between align-items-center">
+                            <span>Chọn cấu hình & màu sắc:</span>
+                            <span class="small text-muted fw-normal">(@Model.Variants.Count tùy chọn có sẵn)</span>
+                        </label>
+                        <div class="d-flex flex-wrap gap-2" id="variantContainer">
+                            @foreach (var v in Model.Variants)
+                            {
+                                var isSelected = v.VariantId == defaultVar?.VariantId;
+                                var isVarEmpty = v.StockQuantity <= 0;
+
+                                <div class="variant-card @(isSelected ? "active" : "") @(isVarEmpty ? "out-of-stock" : "")"
+                                     data-variant-id="@v.VariantId"
+                                     data-price="@v.Price"
+                                     data-price-formatted="@v.Price.ToString("N0")"
+                                     data-original-price="@(v.OriginalPrice?.ToString() ?? "")"
+                                     data-original-price-formatted="@(v.OriginalPrice.HasValue ? v.OriginalPrice.Value.ToString("N0") : "")"
+                                     data-discount="@v.DiscountPercent"
+                                     data-stock="@v.StockQuantity"
+                                     data-sku="@v.Sku"
+                                     data-image="@(!string.IsNullOrWhiteSpace(v.ImageUrl) ? v.ImageUrl : Model.MainImageUrl)"
+                                     data-title="@v.DisplayTitle">
+                                    <div class="d-flex align-items-center justify-content-between gap-3">
+                                        <div>
+                                            <div class="fw-bold small text-dark variant-title-text">@v.DisplayTitle</div>
+                                            <div class="text-danger fw-semibold small mt-1">@v.Price.ToString("N0") đ</div>
+                                        </div>
+                                        @if (isVarEmpty)
+                                        {
+                                            <span class="badge bg-secondary rounded-pill small">Hết hàng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-muted border rounded-pill small">Kho: @v.StockQuantity</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- Chọn số lượng & Nút Thêm vào giỏ hàng -->
+                <form id="addToCartForm" asp-controller="Cart" asp-action="Add" method="post" class="mt-4">
+                    @Html.AntiForgeryToken()
+                    <!-- Gửi VariantId và Quantity theo đúng yêu cầu -->
+                    <input type="hidden" name="variantId" id="selectedVariantId" value="@(defaultVar?.VariantId ?? 0)" />
+                    <input type="hidden" name="quantity" id="formQuantityInput" value="1" />
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                        <label class="form-label fw-bold small text-uppercase text-slate-700 mb-0">Số lượng:</label>
+                        <div class="input-group quantity-input-group border rounded-pill overflow-hidden shadow-sm">
+                            <button type="button" class="btn btn-light quantity-btn border-0" id="btnDecreaseQty" @(isOutOfStock ? "disabled" : "")>
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" id="displayQuantityInput" class="form-control text-center border-0 fw-bold p-0" 
+                                   value="1" min="1" max="@(defaultVar?.StockQuantity ?? 1)" @(isOutOfStock ? "disabled" : "") />
+                            <button type="button" class="btn btn-light quantity-btn border-0" id="btnIncreaseQty" @(isOutOfStock ? "disabled" : "")>
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <button type="submit" id="btnAddToCart" 
+                                    class="btn btn-outline-primary btn-lg w-100 rounded-pill fw-bold py-3 d-flex align-items-center justify-content-center gap-2 shadow-sm"
+                                    @(isOutOfStock ? "disabled" : "")>
+                                <i class="bi bi-bag-plus fs-5"></i>
+                                <span>Thêm vào giỏ hàng</span>
+                            </button>
+                        </div>
+                        <div class="col-sm-6">
+                            <button type="button" id="btnBuyNow" 
+                                    class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 d-flex align-items-center justify-content-center gap-2 shadow-sm"
+                                    @(isOutOfStock ? "disabled" : "")>
+                                <i class="bi bi-lightning-charge-fill fs-5"></i>
+                                <span>Mua ngay</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Feedback Toast thông báo khi Thêm vào giỏ -->
+                <div id="cartActionAlert" class="alert alert-success d-none mt-3 rounded-3 d-flex align-items-center gap-2 shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                    <div id="cartActionMessage" class="fw-semibold small"></div>
+                    <a asp-controller="Cart" asp-action="Index" class="btn btn-sm btn-success rounded-pill ms-auto px-3">
+                        Xem giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Tabs: Thông số kỹ thuật & Mô tả chi tiết -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-header bg-white border-bottom p-0">
+            <ul class="nav nav-tabs border-0 px-4 pt-3 gap-2" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold py-3 px-4 border-0 border-bottom border-primary border-3" 
+                            id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs-pane" type="button" role="tab" aria-selected="true">
+                        <i class="bi bi-cpu me-2 text-primary"></i>Thông số kỹ thuật
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-3 px-4 border-0 text-muted" 
+                            id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc-pane" type="button" role="tab" aria-selected="false">
+                        <i class="bi bi-file-text me-2 text-primary"></i>Mô tả chi tiết
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-3 px-4 border-0 text-muted" 
+                            id="policy-tab" data-bs-toggle="tab" data-bs-target="#policy-pane" type="button" role="tab" aria-selected="false">
+                        <i class="bi bi-shield-check me-2 text-primary"></i>Chính sách bảo hành
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <div class="tab-content" id="productTabsContent">
+                <!-- TAB 1: Bảng Thông số kỹ thuật chi tiết từ bảng ProductSpecs -->
+                <div class="tab-pane fade show active" id="specs-pane" role="tabpanel" aria-labelledby="specs-tab">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            <h5 class="fw-bold mb-4 pb-2 border-bottom d-flex align-items-center gap-2">
+                                <i class="bi bi-sliders text-primary"></i>
+                                <span>Bảng thông số kỹ thuật chi tiết của @Model.ProductName</span>
+                            </h5>
+
+                            @if (Model.SpecGroups.Any())
+                            {
+                                <div class="d-flex flex-column gap-4">
+                                    @foreach (var group in Model.SpecGroups)
+                                    {
+                                        <div class="border rounded-4 overflow-hidden shadow-sm">
+                                            <div class="bg-dark text-white fw-bold px-4 py-2 small text-uppercase tracking-wider">
+                                                <i class="bi bi-check2-circle text-primary me-2"></i>@group.GroupName
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-striped table-hover mb-0 specs-table">
+                                                    <tbody>
+                                                        @foreach (var spec in group.Specs)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-slate-600 fw-semibold ps-4" style="width: 35%;">@spec.SpecName</td>
+                                                                <td class="fw-bold text-slate-800 pe-4">@spec.SpecValue</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+                                    Thông số kỹ thuật của sản phẩm đang được bộ phận chuyên môn cập nhật.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Mô tả chi tiết sản phẩm -->
+                <div class="tab-pane fade" id="desc-pane" role="tabpanel" aria-labelledby="desc-tab">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            <h5 class="fw-bold mb-4 pb-2 border-bottom d-flex align-items-center gap-2">
+                                <i class="bi bi-journal-text text-primary"></i>
+                                <span>Bài viết đánh giá chi tiết</span>
+                            </h5>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.FullDescription))
+                            {
+                                <div class="product-full-description" style="line-height: 1.8; font-size: 1.02rem;">
+                                    @Html.Raw(Model.FullDescription)
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">
+                                    @(Model.ShortDescription ?? "Nội dung mô tả chi tiết của sản phẩm đang được cập nhật.")
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Chính sách bảo hành -->
+                <div class="tab-pane fade" id="policy-pane" role="tabpanel" aria-labelledby="policy-tab">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            <h5 class="fw-bold mb-4 pb-2 border-bottom d-flex align-items-center gap-2">
+                                <i class="bi bi-patch-check text-primary"></i>
+                                <span>Chính sách bán hàng & Bảo hành tại TechStore</span>
+                            </h5>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light h-100">
+                                        <h6 class="fw-bold text-primary mb-2"><i class="bi bi-shield-lock me-2"></i>Chính sách bảo hành</h6>
+                                        <ul class="small text-slate-600 mb-0 d-flex flex-column gap-2 ps-3">
+                                            <li>Bảo hành chính hãng 12 - 24 tháng theo tiêu chuẩn nhà sản xuất (@Model.BrandName).</li>
+                                            <li>Hỗ trợ gửi bảo hành tận nhà hoặc tại các trung tâm bảo hành ủy quyền toàn quốc.</li>
+                                            <li>Cam kết linh kiện thay thế 100% nguyên bản, chính hãng.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light h-100">
+                                        <h6 class="fw-bold text-success mb-2"><i class="bi bi-arrow-repeat me-2"></i>Chính sách đổi trả 30 ngày</h6>
+                                        <ul class="small text-slate-600 mb-0 d-flex flex-column gap-2 ps-3">
+                                            <li>1 đổi 1 trong vòng 30 ngày đầu nếu phát sinh lỗi phần cứng từ nhà sản xuất.</li>
+                                            <li>Hoàn tiền 100% nếu sản phẩm không đúng thông tin cam kết hoặc hết linh kiện đổi mới.</li>
+                                            <li>Thủ tục đổi trả nhanh chóng trong 15 phút tại hệ thống cửa hàng TechStore.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products Section -->
+    @if (Model.RelatedProducts.Any())
+    {
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1" style="color: #0f172a;">Sản phẩm cùng danh mục</h4>
+                    <p class="text-muted small mb-0">Các thiết bị cùng phân khúc @Model.CategoryName được game thủ ưa chuộng.</p>
+                </div>
+                <a asp-controller="Product" asp-action="Index" asp-route-categorySlug="@Model.CategorySlug" 
+                   class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    Xem tất cả <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+                @foreach (var p in Model.RelatedProducts)
+                {
+                    <div class="col">
+                        <partial name="_ProductCard" model="p" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Biến quản lý trạng thái hiện tại của biến thể
+            let currentStock = @(defaultVar?.StockQuantity ?? 0);
+            let currentVariantId = @(defaultVar?.VariantId ?? 0);
+
+            // Các phần tử DOM
+            const displayPrice = document.getElementById('displayPrice');
+            const displayOriginalPriceWrapper = document.getElementById('displayOriginalPriceWrapper');
+            const displayOriginalPrice = document.getElementById('displayOriginalPrice');
+            const displaySavingsWrapper = document.getElementById('displaySavingsWrapper');
+            const displaySavingsAmount = document.getElementById('displaySavingsAmount');
+            const displayDiscountBadge = document.getElementById('displayDiscountBadge');
+            const discountPercentText = document.getElementById('discountPercentText');
+            const displaySku = document.getElementById('displaySku');
+            const stockStatusBadge = document.getElementById('stockStatusBadge');
+            const stockStatusText = document.getElementById('stockStatusText');
+            const stockCountBadge = document.getElementById('stockCountBadge');
+            const displayStockQuantity = document.getElementById('displayStockQuantity');
+            const mainProductImg = document.getElementById('mainProductImg');
+
+            const selectedVariantIdInput = document.getElementById('selectedVariantId');
+            const formQuantityInput = document.getElementById('formQuantityInput');
+            const displayQuantityInput = document.getElementById('displayQuantityInput');
+            const btnDecreaseQty = document.getElementById('btnDecreaseQty');
+            const btnIncreaseQty = document.getElementById('btnIncreaseQty');
+            const btnAddToCart = document.getElementById('btnAddToCart');
+            const btnBuyNow = document.getElementById('btnBuyNow');
+            const addToCartForm = document.getElementById('addToCartForm');
+            const cartActionAlert = document.getElementById('cartActionAlert');
+            const cartActionMessage = document.getElementById('cartActionMessage');
+
+            // 1. Xử lý khi bấm chọn Biến thể khác mà không load lại trang
+            const variantCards = document.querySelectorAll('.variant-card');
+            variantCards.forEach(card => {
+                card.addEventListener('click', function () {
+                    // Cập nhật trạng thái active UI
+                    variantCards.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Lấy thông tin biến thể từ data attributes
+                    const variantId = parseInt(this.getAttribute('data-variant-id'), 10);
+                    const priceFormatted = this.getAttribute('data-price-formatted');
+                    const rawPrice = parseFloat(this.getAttribute('data-price')) || 0;
+                    const originalPriceFormatted = this.getAttribute('data-original-price-formatted');
+                    const rawOriginalPrice = parseFloat(this.getAttribute('data-original-price')) || 0;
+                    const discount = parseInt(this.getAttribute('data-discount'), 10) || 0;
+                    const stock = parseInt(this.getAttribute('data-stock'), 10) || 0;
+                    const sku = this.getAttribute('data-sku') || '';
+                    const image = this.getAttribute('data-image');
+
+                    currentVariantId = variantId;
+                    currentStock = stock;
+                    selectedVariantIdInput.value = variantId;
+
+                    // Cập nhật Giá tiền
+                    displayPrice.textContent = priceFormatted;
+
+                    // Cập nhật Giá gốc & Tiết kiệm
+                    if (rawOriginalPrice > rawPrice && discount > 0) {
+                        displayOriginalPrice.textContent = originalPriceFormatted;
+                        displayOriginalPriceWrapper.classList.remove('d-none');
+
+                        const savings = rawOriginalPrice - rawPrice;
+                        displaySavingsAmount.textContent = savings.toLocaleString('vi-VN');
+                        displaySavingsWrapper.classList.remove('d-none');
+
+                        discountPercentText.textContent = `-${discount}%`;
+                        displayDiscountBadge.classList.remove('d-none');
+                    } else {
+                        displayOriginalPriceWrapper.classList.add('d-none');
+                        displaySavingsWrapper.classList.add('d-none');
+                        displayDiscountBadge.classList.add('d-none');
+                    }
+
+                    // Cập nhật SKU
+                    displaySku.textContent = sku;
+
+                    // Cập nhật Tồn kho & Trạng thái nút mua
+                    displayStockQuantity.textContent = stock;
+                    if (stock > 0) {
+                        stockStatusBadge.className = 'badge rounded-pill px-3 py-1 bg-success-subtle text-success border border-success-subtle';
+                        stockStatusBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i><span>Còn hàng</span>';
+                        stockCountBadge.classList.remove('d-none');
+
+                        btnAddToCart.removeAttribute('disabled');
+                        btnBuyNow.removeAttribute('disabled');
+                        displayQuantityInput.removeAttribute('disabled');
+                        btnDecreaseQty.removeAttribute('disabled');
+                        btnIncreaseQty.removeAttribute('disabled');
+
+                        displayQuantityInput.max = stock;
+                        if (parseInt(displayQuantityInput.value, 10) > stock) {
+                            displayQuantityInput.value = stock;
+                            formQuantityInput.value = stock;
+                        }
+                    } else {
+                        stockStatusBadge.className = 'badge rounded-pill px-3 py-1 bg-secondary text-white';
+                        stockStatusBadge.innerHTML = '<i class="bi bi-x-circle me-1"></i><span>Tạm hết hàng</span>';
+                        stockCountBadge.classList.add('d-none');
+
+                        btnAddToCart.setAttribute('disabled', 'disabled');
+                        btnBuyNow.setAttribute('disabled', 'disabled');
+                        displayQuantityInput.setAttribute('disabled', 'disabled');
+                        btnDecreaseQty.setAttribute('disabled', 'disabled');
+                        btnIncreaseQty.setAttribute('disabled', 'disabled');
+                    }
+
+                    // Cập nhật Hình ảnh nếu có
+                    if (image && mainProductImg) {
+                        mainProductImg.src = image;
+                    }
+
+                    // Ẩn thông báo thêm giỏ trước đó nếu có
+                    if (cartActionAlert) {
+                        cartActionAlert.classList.add('d-none');
+                    }
+                });
+            });
+
+            // 2. Thao tác Tăng / Giảm số lượng
+            function setQuantity(val) {
+                let qty = parseInt(val, 10);
+                if (isNaN(qty) || qty < 1) qty = 1;
+                if (qty > currentStock && currentStock > 0) qty = currentStock;
+
+                displayQuantityInput.value = qty;
+                formQuantityInput.value = qty;
+            }
+
+            btnDecreaseQty?.addEventListener('click', function () {
+                let current = parseInt(displayQuantityInput.value, 10) || 1;
+                if (current > 1) {
+                    setQuantity(current - 1);
+                }
+            });
+
+            btnIncreaseQty?.addEventListener('click', function () {
+                let current = parseInt(displayQuantityInput.value, 10) || 1;
+                if (current < currentStock) {
+                    setQuantity(current + 1);
+                }
+            });
+
+            displayQuantityInput?.addEventListener('change', function () {
+                setQuantity(this.value);
+            });
+
+            // 3. Thao tác bấm Thumbnail chuyển ảnh chính
+            const thumbButtons = document.querySelectorAll('.thumb-img-btn');
+            thumbButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    thumbButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const src = this.getAttribute('data-src');
+                    if (src && mainProductImg) {
+                        mainProductImg.src = src;
+                    }
+                });
+            });
+
+            // 4. Xử lý Thêm vào giỏ hàng bằng Fetch API (Không reload trang)
+            addToCartForm?.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                if (currentStock <= 0) {
+                    alert('Biến thể sản phẩm này hiện đã hết hàng.');
+                    return;
+                }
+
+                const formData = new FormData(addToCartForm);
+                btnAddToCart.setAttribute('disabled', 'disabled');
+                btnAddToCart.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang thêm...';
+
+                fetch(addToCartForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    btnAddToCart.removeAttribute('disabled');
+                    btnAddToCart.innerHTML = '<i class="bi bi-bag-plus fs-5"></i><span>Thêm vào giỏ hàng</span>';
+
+                    if (data.success) {
+                        // Cập nhật số lượng trên badge giỏ hàng ở header
+                        const cartCountBadge = document.getElementById('cartCountBadge');
+                        if (cartCountBadge && typeof data.totalCount !== 'undefined') {
+                            cartCountBadge.textContent = data.totalCount;
+                        }
+
+                        // Hiển thị thông báo thành công
+                        if (cartActionAlert && cartActionMessage) {
+                            cartActionMessage.textContent = data.message || 'Đã thêm sản phẩm vào giỏ hàng!';
+                            cartActionAlert.classList.remove('d-none');
+                            cartActionAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng.');
+                    }
+                })
+                .catch(err => {
+                    console.error('Lỗi thêm giỏ hàng:', err);
+                    btnAddToCart.removeAttribute('disabled');
+                    btnAddToCart.innerHTML = '<i class="bi bi-bag-plus fs-5"></i><span>Thêm vào giỏ hàng</span>';
+                    // Fallback gửi form thông thường nếu fetch gặp sự cố
+                    addToCartForm.submit();
+                });
+            });
+
+            // 5. Nút "Mua ngay": Thêm vào giỏ hàng rồi chuyển hướng đến trang Cart
+            btnBuyNow?.addEventListener('click', function () {
+                if (currentStock <= 0) {
+                    alert('Biến thể sản phẩm này hiện đã hết hàng.');
+                    return;
+                }
+
+                const formData = new FormData(addToCartForm);
+                btnBuyNow.setAttribute('disabled', 'disabled');
+                btnBuyNow.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+
+                fetch(addToCartForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    window.location.href = '/Cart/Index';
+                })
+                .catch(() => {
+                    // Fallback
+                    addToCartForm.submit();
+                });
+            });
+        });
+    </script>
+}

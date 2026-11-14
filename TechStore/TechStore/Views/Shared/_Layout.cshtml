@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechStore</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Bootstrap Icons -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Custom Theme CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    <!-- TOP NOTIFICATION BAR -->
+    <div class="top-bar py-1 text-white small" style="background-color: #0b0f19;">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <span><i class="bi bi-telephone-fill text-primary me-1"></i>Hotline: <strong class="text-white">1800 6868</strong> (Miễn phí)</span>
+                <span class="d-none d-md-inline text-slate-500">|</span>
+                <span class="d-none d-md-inline text-slate-300"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Freeship toàn quốc đơn từ 1.000.000đ</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="#support" class="text-slate-300 text-decoration-none hover-white">
+                    <i class="bi bi-question-circle me-1"></i>Trợ giúp
+                </a>
+                <span class="text-slate-500">|</span>
+                <a asp-controller="Product" asp-action="Index" class="text-slate-300 text-decoration-none hover-white">
+                    <i class="bi bi-geo-alt me-1"></i>Hệ thống cửa hàng
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <header class="main-header sticky-top shadow-sm bg-white border-bottom">
+        <div class="container py-2">
+            <div class="row align-items-center g-2">
+                <!-- LOGO -->
+                <div class="col-auto col-md-3">
+                    <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index">
+                        <div class="brand-logo-icon rounded-3 d-flex align-items-center justify-content-center text-white">
+                            <i class="bi bi-cpu-fill fs-4"></i>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <span class="fw-bolder fs-4 lh-1 tracking-tight" style="color: #0f172a;">TECH<span class="text-primary">STORE</span></span>
+                            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 1.5px;">Next-Gen Gear</small>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- SEARCH BAR -->
+                <div class="col order-3 order-md-2">
+                    <form asp-controller="Product" asp-action="Index" method="get" class="search-form position-relative">
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control form-control-md rounded-pill-start border-primary-subtle ps-4" 
+                                   placeholder="Bạn tìm gì hôm nay? (Laptop gaming, Chuột không dây, Phím cơ...)" />
+                            <button class="btn btn-primary rounded-pill-end px-4 d-flex align-items-center gap-2" type="submit">
+                                <i class="bi bi-search"></i>
+                                <span class="d-none d-lg-inline">Tìm kiếm</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ACTIONS (CART & ACCOUNT) -->
+                <div class="col-auto order-2 order-md-3 ms-auto">
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Nút Trang Quản Trị nổi bật nếu là Admin -->
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                        {
+                            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" 
+                               class="btn btn-danger btn-sm rounded-pill d-none d-lg-flex align-items-center gap-1 px-3 shadow-sm fw-semibold">
+                                <i class="bi bi-shield-lock-fill"></i>
+                                <span>Trang Quản Trị</span>
+                            </a>
+                        }
+
+                        <!-- Tra cứu đơn hàng -->
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="Order" asp-action="MyOrders" class="btn btn-light rounded-pill btn-sm d-none d-xl-flex align-items-center gap-2 px-3 border">
+                                <i class="bi bi-truck text-primary fs-6"></i>
+                                <div class="text-start lh-sm">
+                                    <span class="d-block text-muted" style="font-size: 0.7rem;">Đơn hàng</span>
+                                    <span class="fw-bold" style="font-size: 0.8rem;">Của tôi</span>
+                                </div>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Product" asp-action="Index" class="btn btn-light rounded-pill btn-sm d-none d-xl-flex align-items-center gap-2 px-3 border">
+                                <i class="bi bi-truck text-primary fs-6"></i>
+                                <div class="text-start lh-sm">
+                                    <span class="d-block text-muted" style="font-size: 0.7rem;">Tra cứu</span>
+                                    <span class="fw-bold" style="font-size: 0.8rem;">Đơn hàng</span>
+                                </div>
+                            </a>
+                        }
+
+                        <!-- Giỏ hàng -->
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary rounded-pill d-flex align-items-center gap-2 px-3 position-relative">
+                            <i class="bi bi-bag-check fs-5"></i>
+                            <span class="d-none d-sm-inline fw-semibold">Giỏ hàng</span>
+                            <span class="badge bg-danger rounded-pill shadow-sm" id="cartCountBadge">0</span>
+                        </a>
+
+                        <!-- Tài khoản -->
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-dark rounded-pill d-flex align-items-center gap-2 px-3 dropdown-toggle" 
+                                        type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle fs-5 text-primary"></i>
+                                    <span class="d-none d-sm-inline fw-semibold text-truncate" style="max-width: 140px;">
+                                        @User.Identity.Name
+                                    </span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2 rounded-3" aria-labelledby="userMenuButton" style="min-width: 220px;">
+                                    <li class="px-3 py-2 border-bottom mb-1 bg-light rounded-2">
+                                        <div class="fw-bold text-dark text-truncate">@User.Identity.Name</div>
+                                        <small class="text-muted text-truncate d-block">
+                                            @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+                                        </small>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle mt-1" style="font-size: 0.7rem;">
+                                                <i class="bi bi-shield-lock-fill me-1"></i>Quản trị viên
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" style="font-size: 0.7rem;">
+                                                <i class="bi bi-person-fill me-1"></i>Khách hàng
+                                            </span>
+                                        }
+                                    </li>
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item py-2 rounded-2 fw-bold text-danger d-flex align-items-center gap-2" 
+                                               asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                                <i class="bi bi-speedometer2 text-danger fs-5"></i>
+                                                <span>Trang Quản Trị</span>
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+
+                                    <li>
+                                        <a class="dropdown-item py-2 rounded-2 d-flex align-items-center gap-2" 
+                                           asp-controller="Order" asp-action="MyOrders">
+                                            <i class="bi bi-clock-history text-primary fs-5"></i>
+                                            <span>Đơn hàng của tôi</span>
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0 p-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item py-2 rounded-2 text-danger d-flex align-items-center gap-2 border-0 bg-transparent w-100">
+                                                <i class="bi bi-box-arrow-right fs-5"></i>
+                                                <span>Đăng xuất</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-dark rounded-pill d-flex align-items-center gap-2 px-3">
+                                <i class="bi bi-person-circle fs-5"></i>
+                                <span class="d-none d-sm-inline fw-semibold">Tài khoản</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORIES SUB-NAVBAR -->
+        <nav class="sub-nav bg-dark border-top border-slate-700 py-2 d-none d-md-block">
+            <div class="container">
+                <ul class="nav nav-pills align-items-center gap-1 text-uppercase fw-semibold" style="font-size: 0.82rem;">
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1 px-3 py-1 rounded-pill active-glow" 
+                           asp-controller="Product" asp-action="Index">
+                            <i class="bi bi-grid-fill text-primary me-1"></i>Tất cả sản phẩm
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-slate-300 hover-white px-3 py-1" asp-controller="Product" asp-action="Index" asp-route-categorySlug="laptop">
+                            <i class="bi bi-laptop me-1"></i>Laptop Gaming
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-slate-300 hover-white px-3 py-1" asp-controller="Product" asp-action="Index" asp-route-categorySlug="chuot-gaming">
+                            <i class="bi bi-mouse me-1"></i>Chuột Gaming
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-slate-300 hover-white px-3 py-1" asp-controller="Product" asp-action="Index" asp-route-categorySlug="ban-phim-co">
+                            <i class="bi bi-keyboard me-1"></i>Bàn Phím Cơ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-slate-300 hover-white px-3 py-1" asp-controller="Product" asp-action="Index" asp-route-categorySlug="tai-nghe">
+                            <i class="bi bi-headphones me-1"></i>Tai Nghe
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-slate-300 hover-white px-3 py-1" asp-controller="Product" asp-action="Index" asp-route-categorySlug="man-hinh">
+                            <i class="bi bi-display me-1"></i>Màn Hình
+                        </a>
+                    </li>
+                    <li class="nav-item ms-auto">
+                        <a class="nav-link text-warning fw-bold px-3 py-1" asp-controller="Product" asp-action="Index" asp-route-priceRange="under-5m">
+                            <i class="bi bi-fire text-danger me-1"></i>Flash Sale Hot
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- TOAST / ALERT MESSAGES -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0 rounded-3" role="alert">
+                <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                <div class="fw-semibold">@TempData["SuccessMessage"]</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0 rounded-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                <div class="fw-semibold">@TempData["ErrorMessage"]</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0 rounded-3" role="alert">
+                <i class="bi bi-info-circle-fill fs-5 text-info"></i>
+                <div class="fw-semibold">@TempData["InfoMessage"]</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <!-- MAIN BODY CONTENT -->
+    <main role="main" class="flex-grow-1 pb-5">
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER CHUYÊN NGHIỆP -->
+    <footer class="footer-modern bg-slate-900 text-slate-300 pt-5 border-top border-slate-800 mt-auto">
+        <div class="container pb-4">
+            <div class="row g-4">
+                <!-- Cột 1: Thông tin công ty -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="brand-logo-icon rounded-3 d-flex align-items-center justify-content-center text-white">
+                            <i class="bi bi-cpu-fill fs-5"></i>
+                        </div>
+                        <span class="fw-bold fs-4 text-white">TECH<span class="text-primary">STORE</span></span>
+                    </div>
+                    <p class="small text-slate-400 mb-3" style="line-height: 1.6;">
+                        TechStore tự hào là đơn vị bán lẻ thiết bị công nghệ, Laptop Gaming và phụ kiện eSports hàng đầu. Cam kết 100% chính hãng, giá cạnh tranh và hậu mãi tận tâm.
+                    </p>
+                    <div class="small text-slate-400 d-flex flex-column gap-2">
+                        <div><i class="bi bi-geo-alt-fill text-primary me-2"></i>Số 123 Đường Công Nghệ, Quận Cầu Giấy, Hà Nội</div>
+                        <div><i class="bi bi-telephone-fill text-primary me-2"></i>Hotline: <strong>1800 6868</strong> (8h00 - 21h30)</div>
+                        <div><i class="bi bi-envelope-fill text-primary me-2"></i>Email: cskh@techstore.vn</div>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Danh mục sản phẩm -->
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="text-white fw-bold mb-3 text-uppercase" style="letter-spacing: 0.5px;">Sản Phẩm</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-categorySlug="laptop" class="footer-link">Laptop Gaming</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-categorySlug="chuot-gaming" class="footer-link">Chuột Chuyên Game</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-categorySlug="ban-phim-co" class="footer-link">Bàn Phím Cơ</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-categorySlug="tai-nghe" class="footer-link">Tai Nghe Cao Cấp</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-categorySlug="man-hinh" class="footer-link">Màn Hình Gaming</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3: Chính sách & Hỗ trợ -->
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6 class="text-white fw-bold mb-3 text-uppercase" style="letter-spacing: 0.5px;">Hỗ Trợ Khách Hàng</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="#policy" class="footer-link">Chính sách bảo hành 12-24 tháng</a></li>
+                        <li><a href="#policy" class="footer-link">Chính sách đổi trả trong 30 ngày</a></li>
+                        <li><a href="#policy" class="footer-link">Hướng dẫn thanh toán VietQR & COD</a></li>
+                        <li><a href="#policy" class="footer-link">Chính sách vận chuyển & kiểm hàng</a></li>
+                        <li><a href="#policy" class="footer-link">Bảo mật thông tin khách hàng</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4: Thanh toán & Chứng nhận -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3 text-uppercase" style="letter-spacing: 0.5px;">Phương Thức Thanh Toán</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
+                            <i class="bi bi-qr-code text-info"></i> VietQR Napas
+                        </span>
+                        <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
+                            <i class="bi bi-cash-stack text-success"></i> COD Tiền mặt
+                        </span>
+                        <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
+                            <i class="bi bi-credit-card text-warning"></i> Thẻ ATM / Visa
+                        </span>
+                    </div>
+
+                    <h6 class="text-white fw-bold mb-2 text-uppercase mt-4" style="letter-spacing: 0.5px;">Kết Nối Với Chúng Tôi</h6>
+                    <div class="d-flex gap-2">
+                        <a href="#facebook" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="#youtube" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                        <a href="#tiktok" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BẢN QUYỀN CUỐI TRANG -->
+        <div class="border-top border-slate-800 py-3 bg-slate-950">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center small text-slate-500">
+                <div>&copy; 2026 TechStore. All rights reserved. Xây dựng bằng ASP.NET Core (.NET 8.0).</div>
+                <div class="d-flex gap-3">
+                    <a asp-controller="Home" asp-action="Privacy" class="text-slate-500 text-decoration-none hover-white">Điều khoản sử dụng</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-slate-500 text-decoration-none hover-white">Chính sách bảo mật</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

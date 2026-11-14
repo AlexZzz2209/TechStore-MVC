@@ -1,0 +1,134 @@
+@model List<TechStore.ViewModels.UserOrderVM>
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng của tôi";
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Lịch sử đơn hàng</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h3 class="fw-bold mb-1" style="color: #0f172a;">Lịch sử đơn hàng</h3>
+            <p class="text-muted small mb-0">Theo dõi tiến trình xử lý và thông tin chi tiết các đơn hàng bạn đã đặt.</p>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-cart-plus me-1"></i>Tiếp tục mua sắm
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+            <div class="py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                <h5 class="fw-bold mt-3 mb-2">Bạn chưa có đơn hàng nào</h5>
+                <p class="text-muted small mb-4">Khám phá các sản phẩm công nghệ hot tại TechStore và đặt đơn hàng đầu tiên ngay hôm nay!</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                    <i class="bi bi-bag-plus me-1"></i>Khám phá sản phẩm
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var order in Model)
+            {
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fw-bold text-primary">#@order.OrderCode</span>
+                            <span class="text-muted small">|</span>
+                            <span class="text-muted small">
+                                <i class="bi bi-calendar3 me-1"></i>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            @{
+                                var statusClass = order.OrderStatus switch
+                                {
+                                    "Completed" => "bg-success text-white",
+                                    "Shipping" => "bg-primary text-white",
+                                    "Confirmed" => "bg-info text-dark",
+                                    "Cancelled" => "bg-danger text-white",
+                                    _ => "bg-warning text-dark"
+                                };
+                                var statusText = order.OrderStatus switch
+                                {
+                                    "Completed" => "Đã giao thành công",
+                                    "Shipping" => "Đang vận chuyển",
+                                    "Confirmed" => "Đã xác nhận",
+                                    "Cancelled" => "Đã hủy",
+                                    _ => "Chờ xử lý"
+                                };
+                            }
+                            <span class="badge rounded-pill px-3 py-2 fw-semibold @statusClass">
+                                @statusText
+                            </span>
+
+                            <span class="badge bg-light text-muted border rounded-pill px-2 py-1 small">
+                                @order.PaymentMethod (@(order.PaymentStatus == "Paid" ? "Đã thanh toán" : "Chưa thanh toán"))
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body px-4 py-3">
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle mb-0">
+                                <thead class="border-bottom small text-muted">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center" style="width: 120px;">Đơn giá</th>
+                                        <th class="text-center" style="width: 100px;">Số lượng</th>
+                                        <th class="text-end" style="width: 140px;">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold text-slate-800">@item.ProductName</div>
+                                                @if (!string.IsNullOrWhiteSpace(item.VariantInfo))
+                                                {
+                                                    <small class="text-muted d-block">
+                                                        <i class="bi bi-gear-fill me-1"></i>@item.VariantInfo
+                                                    </small>
+                                                }
+                                            </td>
+                                            <td class="text-center text-muted small">
+                                                @item.UnitPrice.ToString("N0") đ
+                                            </td>
+                                            <td class="text-center fw-semibold">
+                                                @item.Quantity
+                                            </td>
+                                            <td class="text-end fw-bold text-slate-800">
+                                                @item.SubTotal.ToString("N0") đ
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-light border-0 px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small text-muted">
+                            <i class="bi bi-geo-alt me-1 text-primary"></i>Địa chỉ nhận hàng: <strong>@order.ShippingAddress</strong>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 ms-auto">
+                            <span class="text-muted small">Tổng tiền thanh toán:</span>
+                            <span class="fs-5 fw-bold text-danger">@order.TotalAmount.ToString("N0") <span class="fs-6">đ</span></span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
