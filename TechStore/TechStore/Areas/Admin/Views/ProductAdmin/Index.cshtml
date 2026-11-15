@@ -1,0 +1,121 @@
+@model TechStore.Areas.Admin.ViewModels.ProductAdminIndexVM
+@{
+    ViewData["Title"] = "Quản lý Sản phẩm";
+    ViewData["ActiveMenu"] = "Products";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Quản lý Sản phẩm</h2>
+    <a asp-area="Admin" asp-controller="ProductAdmin" asp-action="Create" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle-fill"></i> Thêm sản phẩm mới
+    </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-muted">Tìm kiếm</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Tên sản phẩm..." value="@Model.SearchKeyword" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Danh mục</label>
+                <select name="categoryId" class="form-select">
+                    <option value="">-- Tất cả danh mục --</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.CategoryId" selected="@(Model.FilterCategoryId == cat.CategoryId)">@cat.CategoryName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel me-1"></i>Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if (!Model.Products.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-box-open fs-1 d-block mb-2"></i>
+                Không tìm thấy sản phẩm nào.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:60px;">Ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th>Thương hiệu</th>
+                            <th class="text-center">Biến thể</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center" style="width:140px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Products)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(p.MainImageUrl))
+                                    {
+                                        <img src="@p.MainImageUrl" alt="@p.ProductName" style="width:48px;height:48px;object-fit:cover;" class="rounded-2 shadow-sm" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-2 bg-light d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="fw-semibold">@p.ProductName</td>
+                                <td><span class="badge bg-primary-subtle text-primary">@p.CategoryName</span></td>
+                                <td class="text-muted">@p.BrandName</td>
+                                <td class="text-center"><span class="badge bg-secondary">@p.VariantCount biến thể</span></td>
+                                <td class="text-center">
+                                    @if (p.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đang bán</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex gap-1 justify-content-center">
+                                        <a asp-area="Admin" asp-controller="ProductAdmin" asp-action="Edit" asp-route-id="@p.ProductId"
+                                           class="btn btn-sm btn-outline-primary" title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                        <form asp-area="Admin" asp-controller="ProductAdmin" asp-action="Delete" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa sản phẩm &quot;@p.ProductName&quot;?')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@p.ProductId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

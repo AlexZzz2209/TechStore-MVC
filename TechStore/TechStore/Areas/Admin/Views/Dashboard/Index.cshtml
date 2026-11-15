@@ -1,0 +1,136 @@
+@model TechStore.Areas.Admin.ViewModels.DashboardVM
+@{
+    ViewData["Title"] = "Tổng quan";
+    ViewData["ActiveMenu"] = "Dashboard";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Tổng quan hệ thống</h2>
+        <small class="text-muted">Cập nhật theo thời gian thực</small>
+    </div>
+    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6">
+        <i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Đang hoạt động
+    </span>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #22c55e !important;">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center bg-success bg-opacity-10" style="width:56px;height:56px;">
+                    <i class="bi bi-currency-dollar fs-3 text-success"></i>
+                </div>
+                <div>
+                    <div class="text-muted small mb-1">Tổng Doanh Thu</div>
+                    <div class="fw-bold fs-5 text-success">@Model.TotalRevenue.ToString("N0") ₫</div>
+                    <small class="text-muted">Từ đơn hoàn thành</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #f59e0b !important;">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center bg-warning bg-opacity-10" style="width:56px;height:56px;">
+                    <i class="bi bi-clock-history fs-3 text-warning"></i>
+                </div>
+                <div>
+                    <div class="text-muted small mb-1">Đơn Hàng Mới</div>
+                    <div class="fw-bold fs-5 text-warning">@Model.PendingOrders</div>
+                    <small class="text-muted">Chờ xử lý</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #3b82f6 !important;">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary bg-opacity-10" style="width:56px;height:56px;">
+                    <i class="bi bi-box-seam fs-3 text-primary"></i>
+                </div>
+                <div>
+                    <div class="text-muted small mb-1">Sản Phẩm</div>
+                    <div class="fw-bold fs-5 text-primary">@Model.TotalProducts</div>
+                    <small class="text-muted">Đang kinh doanh</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #8b5cf6 !important;">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center bg-purple bg-opacity-10" style="width:56px;height:56px; background-color: #ede9fe;">
+                    <i class="bi bi-people fs-3" style="color:#8b5cf6;"></i>
+                </div>
+                <div>
+                    <div class="text-muted small mb-1">Khách Hàng</div>
+                    <div class="fw-bold fs-5" style="color:#8b5cf6;">@Model.TotalCustomers</div>
+                    <small class="text-muted">Đã đăng ký</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+            Biến thể sắp hết hàng
+            <span class="badge bg-danger rounded-pill">@Model.LowStockItems.Count</span>
+        </h5>
+        <a asp-area="Admin" asp-controller="ProductAdmin" asp-action="Index" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-box-seam me-1"></i>Quản lý kho
+        </a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.LowStockItems.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+                Tất cả biến thể đều còn hàng!
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Màu / Cấu hình</th>
+                            <th>SKU</th>
+                            <th class="text-center">Tồn kho</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.LowStockItems)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.ProductName</td>
+                                <td class="text-muted">
+                                    @item.Color @(item.Color != null && item.Configuration != null ? "·" : "") @item.Configuration
+                                </td>
+                                <td><code class="text-muted">@item.Sku</code></td>
+                                <td class="text-center">
+                                    <span class="badge @(item.StockQuantity == 0 ? "bg-danger" : "bg-warning text-dark") px-3 py-2 fs-6">
+                                        @(item.StockQuantity == 0 ? "Hết hàng" : item.StockQuantity.ToString())
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-area="Admin" asp-controller="ProductAdmin" asp-action="Edit" asp-route-id="@item.VariantId" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

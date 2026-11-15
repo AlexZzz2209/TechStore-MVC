@@ -1,0 +1,309 @@
+@model TechStore.Areas.Admin.ViewModels.ProductAdminFormVM
+@{
+    ViewData["Title"] = Model.ProductId == 0 ? "Thêm sản phẩm" : "Sửa sản phẩm";
+    ViewData["ActiveMenu"] = "Products";
+    bool isEdit = Model.ProductId > 0;
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a asp-area="Admin" asp-controller="ProductAdmin" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+    <h2 class="fw-bold mb-0">@(isEdit ? "Sửa sản phẩm" : "Thêm sản phẩm mới")</h2>
+</div>
+
+<form asp-area="Admin" asp-controller="ProductAdmin" asp-action="Save" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ProductId" />
+
+    <div class="row g-4">
+        <!-- Left Column: Product Info -->
+        <div class="col-lg-8">
+            <!-- Basic Info Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2 text-primary"></i>Thông tin cơ bản</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="ProductName" class="form-label fw-semibold">Tên sản phẩm <span class="text-danger">*</span></label>
+                        <input asp-for="ProductName" class="form-control" placeholder="Nhập tên sản phẩm..." />
+                        <span asp-validation-for="ProductName" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                            <select asp-for="CategoryId" class="form-select">
+                                <option value="">-- Chọn danh mục --</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.CategoryId" selected="@(Model.CategoryId == cat.CategoryId)">@cat.CategoryName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="BrandId" class="form-label fw-semibold">Thương hiệu <span class="text-danger">*</span></label>
+                            <select asp-for="BrandId" class="form-select">
+                                <option value="">-- Chọn thương hiệu --</option>
+                                @foreach (var b in Model.Brands)
+                                {
+                                    <option value="@b.BrandId" selected="@(Model.BrandId == b.BrandId)">@b.BrandName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="BrandId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label asp-for="ShortDescription" class="form-label fw-semibold">Mô tả ngắn</label>
+                        <textarea asp-for="ShortDescription" class="form-control" rows="2" placeholder="Mô tả tóm tắt sản phẩm..."></textarea>
+                    </div>
+                    <div class="mt-3">
+                        <label asp-for="FullDescription" class="form-label fw-semibold">Mô tả đầy đủ</label>
+                        <textarea asp-for="FullDescription" class="form-control" rows="4" placeholder="Mô tả chi tiết sản phẩm..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variants Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-collection me-2 text-primary"></i>Biến thể sản phẩm</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addVariant()">
+                        <i class="bi bi-plus-circle me-1"></i>Thêm biến thể
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="variantsContainer">
+                        @for (int i = 0; i < Model.Variants.Count; i++)
+                        {
+                            <div class="variant-row border rounded-3 p-3 mb-3 position-relative" data-index="@i">
+                                <input type="hidden" name="Variants[@i].VariantId" value="@Model.Variants[i].VariantId" />
+                                <input type="hidden" name="Variants[@i].IsDeleted" class="isDeletedInput" value="false" />
+                                <button type="button" class="btn-close position-absolute top-0 end-0 m-2" onclick="removeVariant(this)" title="Xóa biến thể"></button>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">SKU <span class="text-danger">*</span></label>
+                                        <input type="text" name="Variants[@i].Sku" class="form-control form-control-sm" value="@Model.Variants[i].Sku" placeholder="VD: IP15-BLK-128" required />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Màu sắc</label>
+                                        <input type="text" name="Variants[@i].Color" class="form-control form-control-sm" value="@Model.Variants[i].Color" placeholder="Đen, Trắng..." />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Cấu hình</label>
+                                        <input type="text" name="Variants[@i].Configuration" class="form-control form-control-sm" value="@Model.Variants[i].Configuration" placeholder="8GB/256GB..." />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Giá bán <span class="text-danger">*</span></label>
+                                        <input type="number" name="Variants[@i].Price" class="form-control form-control-sm" value="@Model.Variants[i].Price" placeholder="0" required min="0" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Giá gốc</label>
+                                        <input type="number" name="Variants[@i].OriginalPrice" class="form-control form-control-sm" value="@Model.Variants[i].OriginalPrice" placeholder="0" min="0" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Tồn kho</label>
+                                        <input type="number" name="Variants[@i].StockQuantity" class="form-control form-control-sm" value="@Model.Variants[i].StockQuantity" placeholder="0" min="0" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Trạng thái</label>
+                                        <div class="form-check form-switch pt-1">
+                                            <input class="form-check-input" type="checkbox" name="Variants[@i].IsActive" value="true" @(Model.Variants[i].IsActive ? "checked" : "") />
+                                            <label class="form-check-label small">Đang bán</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <p class="text-muted small mb-0 mt-2"><i class="bi bi-info-circle me-1"></i>Mỗi sản phẩm cần ít nhất 1 biến thể để hiển thị giá.</p>
+                </div>
+            </div>
+
+            <!-- Specs Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-list-ul me-2 text-primary"></i>Thông số kỹ thuật</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSpec()">
+                        <i class="bi bi-plus-circle me-1"></i>Thêm thông số
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="specsContainer">
+                        @for (int i = 0; i < Model.Specs.Count; i++)
+                        {
+                            <div class="spec-row d-flex gap-2 align-items-center mb-2">
+                                <input type="hidden" name="Specs[@i].SpecId" value="@Model.Specs[i].SpecId" />
+                                <input type="hidden" name="Specs[@i].IsDeleted" class="isDeletedInput" value="false" />
+                                <input type="text" name="Specs[@i].SpecGroup" class="form-control form-control-sm" value="@Model.Specs[i].SpecGroup" placeholder="Nhóm (VD: Màn hình)" style="max-width:160px;" />
+                                <input type="text" name="Specs[@i].SpecName" class="form-control form-control-sm" value="@Model.Specs[i].SpecName" placeholder="Tên thông số" style="max-width:200px;" />
+                                <input type="text" name="Specs[@i].SpecValue" class="form-control form-control-sm" value="@Model.Specs[i].SpecValue" placeholder="Giá trị" />
+                                <input type="number" name="Specs[@i].DisplayOrder" class="form-control form-control-sm" value="@Model.Specs[i].DisplayOrder" placeholder="STT" style="max-width:70px;" />
+                                <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" onclick="removeSpec(this)">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Image & Settings -->
+        <div class="col-lg-4">
+            <!-- Image Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-image me-2 text-primary"></i>Ảnh đại diện</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+                    {
+                        <img src="@Model.MainImageUrl" alt="Ảnh sản phẩm" class="img-fluid rounded-2 mb-3 w-100" style="max-height:220px;object-fit:cover;" id="imagePreview" />
+                    }
+                    else
+                    {
+                        <div class="bg-light rounded-2 d-flex align-items-center justify-content-center mb-3" style="height:160px;" id="imagePlaceholder">
+                            <i class="bi bi-image text-muted fs-1"></i>
+                        </div>
+                        <img src="" alt="" class="img-fluid rounded-2 mb-3 w-100 d-none" style="max-height:220px;object-fit:cover;" id="imagePreview" />
+                    }
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Upload ảnh từ máy tính</label>
+                        <input type="file" name="MainImageFile" class="form-control form-control-sm" accept="image/*" onchange="previewImage(this)" />
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Hoặc nhập URL ảnh</label>
+                        <input asp-for="MainImageUrl" class="form-control form-control-sm" placeholder="https://..." />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-gear me-2 text-primary"></i>Cài đặt</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold">Hiển thị & Bán hàng</label>
+                        <div class="text-muted small">Sản phẩm sẽ hiện trên trang bán hàng</div>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="IsFeatured" class="form-check-input" type="checkbox" value="true" />
+                        <label asp-for="IsFeatured" class="form-check-label fw-semibold">Sản phẩm nổi bật</label>
+                        <div class="text-muted small">Hiển thị trong mục "Nổi bật" trang chủ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-floppy-fill"></i>
+                    @(isEdit ? "Lưu thay đổi" : "Thêm sản phẩm")
+                </button>
+                <a asp-area="Admin" asp-controller="ProductAdmin" asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+let variantIndex = @Model.Variants.Count;
+let specIndex = @Model.Specs.Count;
+
+function addVariant() {
+    const i = variantIndex++;
+    const html = `
+    <div class="variant-row border rounded-3 p-3 mb-3 position-relative">
+        <input type="hidden" name="Variants[${i}].VariantId" value="0" />
+        <input type="hidden" name="Variants[${i}].IsDeleted" class="isDeletedInput" value="false" />
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-2" onclick="removeVariant(this)"></button>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">SKU <span class="text-danger">*</span></label>
+                <input type="text" name="Variants[${i}].Sku" class="form-control form-control-sm" placeholder="VD: SP-BLK-128" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Màu sắc</label>
+                <input type="text" name="Variants[${i}].Color" class="form-control form-control-sm" placeholder="Đen, Trắng..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Cấu hình</label>
+                <input type="text" name="Variants[${i}].Configuration" class="form-control form-control-sm" placeholder="8GB/256GB..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Giá bán <span class="text-danger">*</span></label>
+                <input type="number" name="Variants[${i}].Price" class="form-control form-control-sm" placeholder="0" required min="0" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Giá gốc</label>
+                <input type="number" name="Variants[${i}].OriginalPrice" class="form-control form-control-sm" placeholder="0" min="0" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Tồn kho</label>
+                <input type="number" name="Variants[${i}].StockQuantity" class="form-control form-control-sm" placeholder="0" min="0" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Trạng thái</label>
+                <div class="form-check form-switch pt-1">
+                    <input class="form-check-input" type="checkbox" name="Variants[${i}].IsActive" value="true" checked />
+                    <label class="form-check-label small">Đang bán</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    document.getElementById('variantsContainer').insertAdjacentHTML('beforeend', html);
+}
+
+function removeVariant(btn) {
+    const row = btn.closest('.variant-row');
+    const isDeletedInput = row.querySelector('.isDeletedInput');
+    if (isDeletedInput && isDeletedInput.value !== 'new') {
+        isDeletedInput.value = 'true';
+        row.style.display = 'none';
+    } else {
+        row.remove();
+    }
+}
+
+function addSpec() {
+    const i = specIndex++;
+    const html = `
+    <div class="spec-row d-flex gap-2 align-items-center mb-2">
+        <input type="hidden" name="Specs[${i}].SpecId" value="0" />
+        <input type="hidden" name="Specs[${i}].IsDeleted" value="false" />
+        <input type="text" name="Specs[${i}].SpecGroup" class="form-control form-control-sm" placeholder="Nhóm" style="max-width:160px;" />
+        <input type="text" name="Specs[${i}].SpecName" class="form-control form-control-sm" placeholder="Tên thông số" style="max-width:200px;" />
+        <input type="text" name="Specs[${i}].SpecValue" class="form-control form-control-sm" placeholder="Giá trị" />
+        <input type="number" name="Specs[${i}].DisplayOrder" class="form-control form-control-sm" placeholder="STT" style="max-width:70px;" value="${i + 1}" />
+        <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" onclick="removeSpec(this)">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>`;
+    document.getElementById('specsContainer').insertAdjacentHTML('beforeend', html);
+}
+
+function removeSpec(btn) {
+    btn.closest('.spec-row').remove();
+}
+
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = document.getElementById('imagePreview');
+            const placeholder = document.getElementById('imagePlaceholder');
+            preview.src = e.target.result;
+            preview.classList.remove('d-none');
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+}

@@ -1,0 +1,96 @@
+@model TechStore.Areas.Admin.ViewModels.OrderAdminIndexVM
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+    ViewData["ActiveMenu"] = "Orders";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Quản lý Đơn hàng</h2>
+    <span class="badge bg-dark px-3 py-2">@Model.Orders.Count đơn hàng</span>
+</div>
+
+<!-- Status Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-muted small fw-semibold me-2">Lọc trạng thái:</span>
+            <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(Model.FilterStatus) ? "btn-dark" : "btn-outline-secondary") rounded-pill">
+                Tất cả
+            </a>
+            @foreach (var s in new[] { ("Pending","Chờ xử lý","warning"), ("Shipping","Đang giao","info"), ("Completed","Hoàn thành","success"), ("Cancelled","Đã hủy","danger") })
+            {
+                <a asp-action="Index" asp-route-status="@s.Item1"
+                   class="btn btn-sm @(Model.FilterStatus == s.Item1 ? $"btn-{s.Item3}" : $"btn-outline-{s.Item3}") rounded-pill">
+                    @s.Item2
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if (!Model.Orders.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-receipt fs-1 d-block mb-2"></i>
+                Không có đơn hàng nào.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>SĐT</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Thanh toán</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-muted">Ngày đặt</th>
+                            <th class="text-center">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model.Orders)
+                        {
+                            <tr>
+                                <td><code class="fw-bold text-dark">@o.OrderCode</code></td>
+                                <td class="fw-semibold">@o.CustomerName</td>
+                                <td class="text-muted">@o.CustomerPhone</td>
+                                <td class="text-end fw-bold text-success">@o.TotalAmount.ToString("N0") ₫</td>
+                                <td class="text-center">
+                                    <span class="badge @(o.PaymentMethod == "VietQR" ? "bg-info-subtle text-info border border-info-subtle" : "bg-secondary-subtle text-secondary border border-secondary-subtle")">
+                                        @o.PaymentMethod
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        var (badgeClass, label) = o.OrderStatus switch {
+                                            "Pending" => ("bg-warning-subtle text-warning border border-warning-subtle", "Chờ xử lý"),
+                                            "Shipping" => ("bg-info-subtle text-info border border-info-subtle", "Đang giao"),
+                                            "Completed" => ("bg-success-subtle text-success border border-success-subtle", "Hoàn thành"),
+                                            "Cancelled" => ("bg-danger-subtle text-danger border border-danger-subtle", "Đã hủy"),
+                                            _ => ("bg-secondary-subtle text-secondary border", o.OrderStatus)
+                                        };
+                                    }
+                                    <span class="badge @badgeClass">@label</span>
+                                </td>
+                                <td class="text-muted small">@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    <a asp-area="Admin" asp-controller="OrderAdmin" asp-action="Detail" asp-route-id="@o.OrderId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye-fill me-1"></i>Xem
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
