@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <radialGradient id="gladiusStudio" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.8"/>
+      <stop offset="65%" stop-color="#090d16" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="gladiusShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#gladiusStudio)" rx="16"/>
+  <ellipse cx="250" cy="305" rx="145" ry="24" fill="#000000" opacity="0.6" filter="blur(10px)"/>
+
+  <g filter="url(#gladiusShadow)">
+    <!-- Ergonomic Right-Handed Curvature Contour -->
+    <path d="M 185 92 
+             C 190 50, 310 52, 312 92 
+             C 314 125, 332 195, 320 255 
+             C 305 295, 185 295, 175 252 
+             C 165 195, 175 130, 185 92 Z" 
+          fill="#0f172a" stroke="#475569" stroke-width="2"/>
+
+    <!-- Split buttons -->
+    <line x1="250" y1="52" x2="250" y2="135" stroke="#475569" stroke-width="1.8"/>
+
+    <!-- Scroll Wheel with ROG Cyber Pattern -->
+    <rect x="242" y="68" width="16" height="40" rx="6" fill="#090d16" stroke="#ef4444" stroke-width="1.5"/>
+    <rect x="245" y="72" width="10" height="32" rx="4" fill="#1e293b"/>
+    <circle cx="250" cy="88" r="2" fill="#ef4444"/>
+
+    <!-- DPI Button -->
+    <polygon points="246,120 254,120 252,130 248,130" fill="#334155"/>
+
+    <!-- Mayan Textured Side Grip (Right & Left) -->
+    <path d="M 172 150 L 178 155 L 172 160 L 178 165 L 172 170" stroke="#ef4444" stroke-width="1.5" fill="none" opacity="0.8"/>
+    <path d="M 324 150 L 318 155 L 324 160 L 318 165 L 324 170" stroke="#334155" stroke-width="1.5" fill="none"/>
+
+    <!-- Side Buttons -->
+    <rect x="170" y="145" width="4" height="20" rx="2" fill="#ef4444"/>
+    <rect x="170" y="170" width="4" height="20" rx="2" fill="#ef4444"/>
+
+    <!-- ROG Eye Logo (Aura Sync Illuminated Red) -->
+    <g transform="translate(250, 225) scale(0.9)">
+      <path d="M -15 -10 C -5 -20, 15 -17, 25 2 C 15 2, 5 -3, -5 2 Z" fill="#ef4444"/>
+      <path d="M -10 12 L 18 12 L 10 19 L -15 19 Z" fill="#ef4444"/>
+    </g>
+
+    <text x="250" y="270" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="700" fill="#64748b" text-anchor="middle" letter-spacing="1">AIMPOINT 36K DPI</text>
+  </g>
+
+  <rect x="120" y="336" width="260" height="26" rx="13" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="250" y="353" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#ef4444" text-anchor="middle" letter-spacing="1">ASUS ROG GLADIUS III • BLACK</text>
+</svg>

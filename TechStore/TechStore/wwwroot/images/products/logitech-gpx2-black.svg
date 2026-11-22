@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <radialGradient id="mouseStudio" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.8"/>
+      <stop offset="65%" stop-color="#090d16" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="mouseBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <filter id="mouseShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#mouseStudio)" rx="16"/>
+  <ellipse cx="250" cy="305" rx="140" ry="24" fill="#000000" opacity="0.6" filter="blur(10px)"/>
+
+  <g filter="url(#mouseShadow)">
+    <!-- Mouse Ergonomic Symmetric Silhouette (Top Down Angle) -->
+    <!-- Main Shell Base -->
+    <path d="M 195 95 
+             C 195 55, 305 55, 305 95 
+             C 315 130, 325 200, 315 255 
+             C 305 295, 195 295, 185 255 
+             C 175 200, 185 130, 195 95 Z" 
+          fill="url(#mouseBodyGrad)" stroke="#334155" stroke-width="2"/>
+
+    <!-- Left / Right Click Split Line -->
+    <line x1="250" y1="58" x2="250" y2="135" stroke="#334155" stroke-width="1.8"/>
+
+    <!-- Scroll Wheel Cavity -->
+    <rect x="242" y="70" width="16" height="38" rx="6" fill="#090d16" stroke="#334155" stroke-width="1.5"/>
+    <!-- Scroll Wheel Textured Rubber -->
+    <rect x="245" y="73" width="10" height="32" rx="4" fill="#1e293b" stroke="#00dfd8" stroke-width="1"/>
+    <line x1="245" y1="80" x2="255" y2="80" stroke="#00dfd8" stroke-width="1"/>
+    <line x1="245" y1="86" x2="255" y2="86" stroke="#00dfd8" stroke-width="1"/>
+    <line x1="245" y1="92" x2="255" y2="92" stroke="#00dfd8" stroke-width="1"/>
+    <line x1="245" y1="98" x2="255" y2="98" stroke="#00dfd8" stroke-width="1"/>
+
+    <!-- Left Side Buttons (M4 / M5) -->
+    <path d="M 183 140 C 182 140, 180 148, 181 162" stroke="#00dfd8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 182 168 C 181 168, 180 176, 182 188" stroke="#00dfd8" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Logitech 'G' Logo (Emblem) -->
+    <g transform="translate(250, 220)">
+      <circle cx="0" cy="0" r="16" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="75 25" transform="rotate(-40)"/>
+      <rect x="-2" y="-2" width="14" height="4" fill="#38bdf8"/>
+    </g>
+
+    <!-- Superlight Subtle Text Badge -->
+    <text x="250" y="270" font-family="'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="700" fill="#64748b" text-anchor="middle" letter-spacing="2">SUPERLIGHT</text>
+  </g>
+
+  <!-- Tag Pill -->
+  <rect x="125" y="336" width="250" height="26" rx="13" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="250" y="353" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle" letter-spacing="1">LOGITECH G PRO X • BLACK (60g)</text>
+</svg>

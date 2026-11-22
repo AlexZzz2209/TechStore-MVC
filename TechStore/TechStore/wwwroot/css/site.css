@@ -41,6 +41,15 @@ body {
     transition: color 0.15s ease-in-out;
 }
 
+.hover-bg-light {
+    transition: background-color 0.15s ease, padding-left 0.15s ease;
+}
+
+.hover-bg-light:hover {
+    background-color: #f1f5f9;
+    padding-left: 0.75rem !important;
+}
+
 /* Brand Logo */
 .brand-logo-icon {
     width: 38px;

@@ -1,0 +1,277 @@
+@{
+    ViewData["Title"] = "Chính Sách Bảo Hành & Đổi Mới Sản Phẩm";
+}
+
+<div class="container py-4">
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted"><i class="bi bi-house-door me-1"></i>Trang chủ</a></li>
+            <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Chính sách bảo hành & Đổi trả</li>
+        </ol>
+    </nav>
+
+    <!-- HEADER BANNER -->
+    <div class="bg-white rounded-4 p-4 p-md-5 shadow-sm border mb-4 position-relative overflow-hidden">
+        <div class="position-absolute top-0 end-0 p-3 opacity-10 d-none d-md-block" style="transform: rotate(15deg);">
+            <i class="bi bi-award-fill text-primary" style="font-size: 10rem;"></i>
+        </div>
+        <div class="position-relative z-1" style="max-width: 820px;">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-success-subtle text-success fw-bold small mb-3">
+                <i class="bi bi-patch-check-fill"></i>
+                <span>Bảo hành chính hãng 12 - 24 tháng | 1 Đổi 1 trong 30 ngày</span>
+            </div>
+            <h1 class="h2 fw-bold text-dark mb-2">Chính Sách Bảo Hành & Đổi Trả Sản Phẩm</h1>
+            <p class="text-muted mb-0">
+                TechStore cam kết quyền lợi tối đa cho khách hàng với chính sách bảo hành chính hãng chuẩn mực, quy trình minh bạch, hỗ trợ máy mượn dùng tạm và đổi mới cấp tốc trong 30 ngày đầu tiên.
+            </p>
+            <div class="small text-muted mt-3">
+                <i class="bi bi-clock-history me-1"></i>Áp dụng từ: <strong>01/01/2026</strong> | Cập nhật gần nhất: <strong>Tháng 11/2026</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- TÓM TẮT 3 ĐIỂM CỐT LÕI -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="bg-white p-3 p-lg-4 rounded-4 shadow-sm border d-flex align-items-center gap-3 h-100">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                    <i class="bi bi-arrow-repeat fs-3"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">1 Đổi 1 Trong 30 Ngày</h6>
+                    <small class="text-muted">Đổi ngay máy mới nếu phát sinh lỗi phần cứng từ nhà sản xuất.</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="bg-white p-3 p-lg-4 rounded-4 shadow-sm border d-flex align-items-center gap-3 h-100">
+                <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                    <i class="bi bi-shield-check fs-3"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">12 - 24 Tháng Chính Hãng</h6>
+                    <small class="text-muted">Bảo hành điện tử qua IMEI/Serial tại TechStore và hãng.</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="bg-white p-3 p-lg-4 rounded-4 shadow-sm border d-flex align-items-center gap-3 h-100">
+                <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                    <i class="bi bi-tools fs-3"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">Vệ Sinh Trọn Đời Miễn Phí</h6>
+                    <small class="text-muted">Miễn phí vệ sinh & tra keo tản nhiệt định kỳ cho Laptop tại Showroom.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- NỘI DUNG CHÍNH -->
+        <div class="col-lg-8">
+            <div class="bg-white rounded-4 p-4 p-md-5 shadow-sm border">
+                
+                <!-- Mục 1 -->
+                <section class="mb-5">
+                    <h2 class="h5 fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary text-white rounded-circle p-2 px-3 fs-6">1</span>
+                        <span>Thời hạn bảo hành theo nhóm sản phẩm</span>
+                    </h2>
+                    <p class="text-secondary leading-relaxed mb-3">
+                        Mọi sản phẩm phân phối bởi TechStore đều được bảo hành theo tiêu chuẩn nghiêm ngặt của nhà sản xuất:
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 35%;">Nhóm thiết bị</th>
+                                    <th style="width: 25%;">Thời hạn bảo hành</th>
+                                    <th>Chính sách đổi trả đặc biệt</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold text-dark"><i class="bi bi-laptop text-primary me-2"></i>Laptop Gaming & Đồ họa</td>
+                                    <td><span class="badge bg-primary">24 tháng chính hãng</span></td>
+                                    <td>1 đổi 1 trong <strong>30 ngày</strong> nếu có lỗi phần cứng từ NSX</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-dark"><i class="bi bi-phone text-primary me-2"></i>Điện thoại thông minh & Tablet</td>
+                                    <td><span class="badge bg-primary">12 - 24 tháng</span></td>
+                                    <td>1 đổi 1 trong <strong>30 ngày</strong> đầu tiên</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-dark"><i class="bi bi-display text-primary me-2"></i>Màn hình Gaming (Monitor)</td>
+                                    <td><span class="badge bg-primary">24 - 36 tháng</span></td>
+                                    <td>Đổi mới trong 30 ngày nếu có từ 3 điểm chết trở lên</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-dark"><i class="bi bi-keyboard text-primary me-2"></i>Bàn phím cơ & Chuột Gaming</td>
+                                    <td><span class="badge bg-secondary">12 - 24 tháng</span></td>
+                                    <td>1 đổi 1 trong <strong>30 ngày</strong> lỗi switch, cảm biến, pin</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-dark"><i class="bi bi-headphones text-primary me-2"></i>Tai nghe, Loa, Phụ kiện cáp sạc</td>
+                                    <td><span class="badge bg-secondary">12 tháng</span></td>
+                                    <td>1 đổi 1 trong <strong>15 ngày</strong> đầu</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Mục 2 -->
+                <section class="mb-5">
+                    <h2 class="h5 fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary text-white rounded-circle p-2 px-3 fs-6">2</span>
+                        <span>Chính sách đổi mới "1 Đổi 1 trong 30 ngày"</span>
+                    </h2>
+                    <p class="text-secondary leading-relaxed">
+                        Nhằm mang lại trải nghiệm an tâm tuyệt đối, TechStore áp dụng chính sách đổi mới ngay lập tức cho các thiết bị đáp ứng các điều kiện sau:
+                    </p>
+                    <ul class="text-secondary ps-3 mb-3">
+                        <li class="mb-2">Sản phẩm phát sinh lỗi kỹ thuật phần cứng được xác nhận bởi Trung tâm Bảo hành Hãng hoặc chuyên viên kỹ thuật TechStore (lỗi nguồn, lỗi mainboard, màn hình sọc, liệt phím, v.v.).</li>
+                        <li class="mb-2">Thiết bị còn nguyên vẹn ngoại hình, không trầy xước cấn móp, đầy đủ hộp, sách hướng dẫn, phụ kiện sạc zin đi kèm.</li>
+                        <li class="mb-2">Sản phẩm đổi là sản phẩm mới 100% cùng model, cùng cấu hình và màu sắc. Trường hợp hết hàng đổi, khách hàng được chọn đổi sang model khác (bù trừ chênh lệch giá) hoặc hoàn tiền 100%.</li>
+                    </ul>
+                </section>
+
+                <!-- Mục 3 -->
+                <section class="mb-5">
+                    <h2 class="h5 fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary text-white rounded-circle p-2 px-3 fs-6">3</span>
+                        <span>Điều kiện tiếp nhận bảo hành hợp lệ</span>
+                    </h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <h6 class="fw-bold text-success mb-2"><i class="bi bi-check-circle-fill me-2"></i>Được bảo hành</h6>
+                                <ul class="small text-muted ps-3 mb-0">
+                                    <li class="mb-1">Thiết bị còn trong thời hạn bảo hành căn cứ theo ngày mua trên hóa đơn điện tử hoặc ngày kích hoạt số Serial/IMEI.</li>
+                                    <li class="mb-1">Tem bảo hành, tem niêm phong ốc của nhà phân phối còn nguyên vẹn.</li>
+                                    <li class="mb-1">Số Serial/IMEI trên thân máy trùng khớp với cơ sở dữ liệu hệ thống.</li>
+                                    <li>Lỗi hư hỏng do linh kiện hoặc lỗi sản xuất.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <h6 class="fw-bold text-danger mb-2"><i class="bi bi-x-circle-fill me-2"></i>Từ chối bảo hành</h6>
+                                <ul class="small text-muted ps-3 mb-0">
+                                    <li class="mb-1">Sản phẩm bị rơi vỡ, nứt mẻ, biến dạng do tác động ngoại lực.</li>
+                                    <li class="mb-1">Thiết bị bị ẩm mốc, đổ nước, cháy nổ vi mạch do sét đánh, nguồn điện không ổn định.</li>
+                                    <li class="mb-1">Máy bị tháo dỡ, sửa chữa tại các cơ sở không được ủy quyền.</li>
+                                    <li>Tem bảo hành bị rách, chắp vá hoặc mờ số serial.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 4 -->
+                <section class="mb-5">
+                    <h2 class="h5 fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary text-white rounded-circle p-2 px-3 fs-6">4</span>
+                        <span>Quy trình 4 bước tiếp nhận bảo hành siêu tốc</span>
+                    </h2>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                            <span class="badge bg-primary rounded-pill p-2 px-3 fw-bold">01</span>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1">Tiếp nhận & Kiểm tra sơ bộ</h6>
+                                <p class="small text-muted mb-0">Khách hàng mang máy đến Showroom 300A Nguyễn Tất Thành, Q.4 hoặc gửi chuyển phát nhanh. Kỹ thuật viên kiểm tra tình trạng ngoại quan và ghi nhận mô tả lỗi.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                            <span class="badge bg-primary rounded-pill p-2 px-3 fw-bold">02</span>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1">Cấp phiếu biên nhận & Cho mượn máy dùng tạm</h6>
+                                <p class="small text-muted mb-0">Hệ thống gửi mã biên nhận qua SMS/Email. Khách hàng gửi máy tính hoặc điện thoại được hỗ trợ mượn máy dự phòng tương đương trong thời gian xử lý.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                            <span class="badge bg-primary rounded-pill p-2 px-3 fw-bold">03</span>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1">Xử lý kỹ thuật & Thay thế linh kiện</h6>
+                                <p class="small text-muted mb-0">Thiết bị được chuyển đến Trung tâm bảo hành chính hãng. Thời gian xử lý tiêu chuẩn từ 3 - 7 ngày làm việc (không tính Thứ 7, CN và ngày lễ).</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                            <span class="badge bg-success rounded-pill p-2 px-3 fw-bold">04</span>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1">Kiểm tra hoàn tất & Bàn giao</h6>
+                                <p class="small text-muted mb-0">Bộ phận CSKH thông báo mời khách đến nhận máy hoặc gửi trả tận nhà miễn phí cước vận chuyển chiều giao lại.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mục 5 -->
+                <section>
+                    <h2 class="h5 fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary text-white rounded-circle p-2 px-3 fs-6">5</span>
+                        <span>Địa chỉ trung tâm bảo hành TechStore</span>
+                    </h2>
+                    <div class="p-3 bg-light rounded-3 border small text-secondary">
+                        <p class="mb-1"><strong class="text-dark">TRUNG TÂM DỊCH VỤ KHÁCH HÀNG & BẢO HÀNH TECHSTORE</strong></p>
+                        <p class="mb-1"><i class="bi bi-geo-alt me-2 text-primary"></i><strong>Địa chỉ:</strong> 300A Nguyễn Tất Thành, Phường 13, Quận 4, TP. Hồ Chí Minh</p>
+                        <p class="mb-1"><i class="bi bi-telephone me-2 text-primary"></i><strong>Hotline kỹ thuật & Bảo hành:</strong> 1800 6868 (Nhấn phím 2 - Miễn phí)</p>
+                        <p class="mb-1"><i class="bi bi-envelope me-2 text-primary"></i><strong>Email kỹ thuật:</strong> baohanh@techstore.vn</p>
+                        <p class="mb-0"><i class="bi bi-clock me-2 text-primary"></i><strong>Giờ tiếp nhận:</strong> 08:30 - 20:30 (Thứ 2 đến Chủ Nhật, kể cả ngày lễ)</p>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- SIDEBAR LIÊN HỆ & CHÍNH SÁCH KHÁC -->
+        <div class="col-lg-4">
+            <div class="sticky-top" style="top: 100px;">
+                <!-- Card liên hệ hỗ trợ -->
+                <div class="bg-white rounded-4 p-4 shadow-sm border mb-4">
+                    <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-wrench-adjustable text-primary"></i>
+                        <span>Tra cứu tình trạng máy?</span>
+                    </h5>
+                    <p class="small text-muted mb-3">Gọi ngay tổng đài để kiểm tra tiến độ tiếp nhận bảo hành chiếc máy của bạn qua mã biên nhận.</p>
+                    <div class="d-flex flex-column gap-3 small">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                            <i class="bi bi-telephone-fill text-primary fs-4"></i>
+                            <div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Phòng Kỹ thuật & Bảo hành</div>
+                                <div class="fw-bold text-dark fs-5">1800 6868 (Phím 2)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh mục chính sách -->
+                <div class="bg-white rounded-4 p-4 shadow-sm border">
+                    <h6 class="fw-bold text-dark mb-3 text-uppercase small" style="letter-spacing: 0.5px;">Chính Sách Khác</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                        <li>
+                            <a asp-controller="Home" asp-action="PaymentGuide" class="d-flex align-items-center justify-content-between text-decoration-none text-secondary p-2 rounded-2 hover-bg-light">
+                                <span><i class="bi bi-wallet2 text-primary me-2"></i>Hướng dẫn thanh toán</span>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Home" asp-action="Privacy" class="d-flex align-items-center justify-content-between text-decoration-none text-secondary p-2 rounded-2 hover-bg-light">
+                                <span><i class="bi bi-lock text-primary me-2"></i>Chính sách bảo mật</span>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Home" asp-action="Terms" class="d-flex align-items-center justify-content-between text-decoration-none text-secondary p-2 rounded-2 hover-bg-light">
+                                <span><i class="bi bi-file-earmark-text text-primary me-2"></i>Điều khoản sử dụng</span>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

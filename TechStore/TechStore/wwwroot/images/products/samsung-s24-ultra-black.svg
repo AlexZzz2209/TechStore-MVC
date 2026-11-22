@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <radialGradient id="s24Studio" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.9"/>
+      <stop offset="65%" stop-color="#090d16" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="s24Screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="45%" stop-color="#3b82f6"/>
+      <stop offset="80%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="s24Frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <filter id="s24Shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#s24Studio)" rx="16"/>
+  <ellipse cx="250" cy="330" rx="150" ry="20" fill="#000000" opacity="0.65" filter="blur(9px)"/>
+
+  <!-- Phone Group (Sharp Boxy Ultra Corners) -->
+  <g filter="url(#s24Shadow)">
+    <!-- Chassis Titanium (S24 Ultra has crisp sharp 90-degree corners with subtle 4px radius) -->
+    <rect x="175" y="30" width="150" height="295" rx="6" fill="url(#s24Frame)" stroke="#334155" stroke-width="1.8"/>
+
+    <!-- Black Bezel (Uniform Quad-Edge) -->
+    <rect x="178" y="33" width="144" height="289" rx="4" fill="#000000"/>
+
+    <!-- Dynamic AMOLED 2X Flat Screen -->
+    <rect x="180" y="35" width="140" height="285" rx="2" fill="url(#s24Screen)"/>
+
+    <!-- Punch Hole Camera (Centered Infinity-O) -->
+    <circle cx="250" cy="46" r="3" fill="#000000"/>
+    <circle cx="250" cy="46" r="1.5" fill="#1e293b"/>
+
+    <!-- Geometric Wallpaper Art -->
+    <polygon points="180,140 280,70 320,120 220,190" fill="#ffffff" opacity="0.15"/>
+    <polygon points="200,240 320,160 320,290 200,320" fill="#38bdf8" opacity="0.2"/>
+
+    <!-- Lockscreen UI Clock -->
+    <text x="250" y="95" font-family="'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="34" fill="#ffffff" text-anchor="middle">12:45</text>
+    <text x="250" y="115" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="500" fill="#e0f2fe" text-anchor="middle">Galaxy AI is here ✨</text>
+
+    <!-- Side Buttons (Power & Volume) -->
+    <rect x="325" y="95" width="2" height="40" rx="1" fill="#334155"/>
+    <rect x="325" y="150" width="2" height="22" rx="1" fill="#334155"/>
+
+    <!-- S Pen Stylus Resting beside Phone -->
+    <g transform="translate(142, 60) rotate(-6)">
+      <rect x="0" y="0" width="7" height="220" rx="3.5" fill="#334155" stroke="#334155" stroke-width="0.8"/>
+      <!-- Clicker Top -->
+      <rect x="1.5" y="-5" width="4" height="6" rx="1" fill="#cbd5e1"/>
+      <!-- S Pen Tip -->
+      <polygon points="0,215 7,215 3.5,228" fill="#0f172a"/>
+      <!-- Button -->
+      <rect x="1.5" y="160" width="4" height="14" rx="1.5" fill="#334155"/>
+    </g>
+  </g>
+
+  <!-- Spec Tag -->
+  <rect x="120" y="342" width="260" height="25" rx="12.5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="250" y="358" font-family="'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="middle" letter-spacing="1">GALAXY S24 ULTRA • TITANIUM BLACK</text>
+</svg>

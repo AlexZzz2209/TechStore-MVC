@@ -27,12 +27,12 @@
                 <span class="d-none d-md-inline text-slate-300"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Freeship toàn quốc đơn từ 1.000.000đ</span>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <a href="#support" class="text-slate-300 text-decoration-none hover-white">
+                <a asp-controller="Home" asp-action="PaymentGuide" class="text-slate-300 text-decoration-none hover-white">
                     <i class="bi bi-question-circle me-1"></i>Trợ giúp
                 </a>
                 <span class="text-slate-500">|</span>
                 <a asp-controller="Product" asp-action="Index" class="text-slate-300 text-decoration-none hover-white">
-                    <i class="bi bi-geo-alt me-1"></i>Hệ thống cửa hàng
+                    <i class="bi bi-geo-alt me-1"></i>Hệ thống showroom
                 </a>
             </div>
         </div>
@@ -274,7 +274,7 @@
     <footer class="footer-modern bg-slate-900 text-slate-300 pt-5 border-top border-slate-800 mt-auto">
         <div class="container pb-4">
             <div class="row g-4">
-                <!-- Cột 1: Thông tin công ty -->
+                <!-- Cột 1: Thông tin công ty & Showroom -->
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <div class="brand-logo-icon rounded-3 d-flex align-items-center justify-content-center text-white">
@@ -283,12 +283,25 @@
                         <span class="fw-bold fs-4 text-white">TECH<span class="text-primary">STORE</span></span>
                     </div>
                     <p class="small text-slate-400 mb-3" style="line-height: 1.6;">
-                        TechStore tự hào là đơn vị bán lẻ thiết bị công nghệ, Laptop Gaming và phụ kiện eSports hàng đầu. Cam kết 100% chính hãng, giá cạnh tranh và hậu mãi tận tâm.
+                        TechStore tự hào là đơn vị bán lẻ thiết bị công nghệ, Laptop Gaming và phụ kiện eSports chính hãng hàng đầu tại Việt Nam. Uy tín tạo niềm tin, đồng hành cùng game thủ và chuyên gia sáng tạo nội dung.
                     </p>
                     <div class="small text-slate-400 d-flex flex-column gap-2">
-                        <div><i class="bi bi-geo-alt-fill text-primary me-2"></i>Số 123 Đường Công Nghệ, Quận Cầu Giấy, Hà Nội</div>
-                        <div><i class="bi bi-telephone-fill text-primary me-2"></i>Hotline: <strong>1800 6868</strong> (8h00 - 21h30)</div>
-                        <div><i class="bi bi-envelope-fill text-primary me-2"></i>Email: cskh@techstore.vn</div>
+                        <div>
+                            <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+                            <strong>Showroom:</strong> 300A Nguyễn Tất Thành, Phường 13, Quận 4, TP. Hồ Chí Minh
+                        </div>
+                        <div>
+                            <i class="bi bi-telephone-fill text-primary me-2"></i>
+                            Hotline tư vấn: <strong class="text-white">1800 6868</strong> (Miễn phí cước gọi)
+                        </div>
+                        <div>
+                            <i class="bi bi-envelope-fill text-primary me-2"></i>
+                            Email hỗ trợ: <a href="mailto:cskh@techstore.vn" class="text-slate-300 text-decoration-none hover-white">cskh@techstore.vn</a>
+                        </div>
+                        <div>
+                            <i class="bi bi-clock-fill text-primary me-2"></i>
+                            Giờ làm việc: <strong>08:00 - 21:30</strong> tất cả các ngày trong tuần
+                        </div>
                     </div>
                 </div>
 
@@ -306,13 +319,20 @@
 
                 <!-- Cột 3: Chính sách & Hỗ trợ -->
                 <div class="col-lg-3 col-md-6 col-6">
-                    <h6 class="text-white fw-bold mb-3 text-uppercase" style="letter-spacing: 0.5px;">Hỗ Trợ Khách Hàng</h6>
+                    <h6 class="text-white fw-bold mb-3 text-uppercase" style="letter-spacing: 0.5px;">Chính Sách & Hỗ Trợ</h6>
                     <ul class="list-unstyled small d-flex flex-column gap-2">
-                        <li><a href="#policy" class="footer-link">Chính sách bảo hành 12-24 tháng</a></li>
-                        <li><a href="#policy" class="footer-link">Chính sách đổi trả trong 30 ngày</a></li>
-                        <li><a href="#policy" class="footer-link">Hướng dẫn thanh toán VietQR & COD</a></li>
-                        <li><a href="#policy" class="footer-link">Chính sách vận chuyển & kiểm hàng</a></li>
-                        <li><a href="#policy" class="footer-link">Bảo mật thông tin khách hàng</a></li>
+                        <li><a asp-controller="Home" asp-action="Warranty" class="footer-link"><i class="bi bi-shield-check me-1 text-primary"></i>Chính sách bảo hành & Đổi trả</a></li>
+                        <li><a asp-controller="Home" asp-action="PaymentGuide" class="footer-link"><i class="bi bi-wallet2 me-1 text-primary"></i>Hướng dẫn mua hàng & Thanh toán</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy" class="footer-link"><i class="bi bi-lock me-1 text-primary"></i>Chính sách bảo mật</a></li>
+                        <li><a asp-controller="Home" asp-action="Terms" class="footer-link"><i class="bi bi-file-earmark-text me-1 text-primary"></i>Điều khoản sử dụng</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li><a asp-controller="Order" asp-action="MyOrders" class="footer-link"><i class="bi bi-truck me-1 text-primary"></i>Tra cứu đơn hàng trực tuyến</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-controller="Account" asp-action="Login" class="footer-link"><i class="bi bi-truck me-1 text-primary"></i>Tra cứu đơn hàng trực tuyến</a></li>
+                        }
                     </ul>
                 </div>
 
@@ -321,25 +341,39 @@
                     <h6 class="text-white fw-bold mb-3 text-uppercase" style="letter-spacing: 0.5px;">Phương Thức Thanh Toán</h6>
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
-                            <i class="bi bi-qr-code text-info"></i> VietQR Napas
-                        </span>
-                        <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
                             <i class="bi bi-cash-stack text-success"></i> COD Tiền mặt
                         </span>
                         <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
-                            <i class="bi bi-credit-card text-warning"></i> Thẻ ATM / Visa
+                            <i class="bi bi-qr-code text-info"></i> VietQR Napas
                         </span>
+                        <span class="badge bg-slate-800 border border-slate-700 text-white p-2 d-flex align-items-center gap-1">
+                            <i class="bi bi-credit-card text-warning"></i> Visa / Mastercard
+                        </span>
+                    </div>
+
+                    <h6 class="text-white fw-bold mb-2 text-uppercase mt-4" style="letter-spacing: 0.5px;">Chứng Nhận Website</h6>
+                    <!-- Huy hiệu Đã Thông Báo Bộ Công Thương -->
+                    <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-3" 
+                         style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #0284c7; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 34px; height: 34px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
+                            <i class="bi bi-patch-check-fill text-warning fs-5"></i>
+                        </div>
+                        <div class="lh-sm">
+                            <div class="fw-bolder text-uppercase" style="font-size: 0.72rem; color: #38bdf8; letter-spacing: 0.5px;">ĐÃ THÔNG BÁO</div>
+                            <div class="fw-bold text-uppercase" style="font-size: 0.65rem; color: #f8fafc; letter-spacing: 0.4px;">BỘ CÔNG THƯƠNG</div>
+                        </div>
                     </div>
 
                     <h6 class="text-white fw-bold mb-2 text-uppercase mt-4" style="letter-spacing: 0.5px;">Kết Nối Với Chúng Tôi</h6>
                     <div class="d-flex gap-2">
-                        <a href="#facebook" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white" title="Facebook">
                             <i class="bi bi-facebook"></i>
                         </a>
-                        <a href="#youtube" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white">
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white" title="YouTube">
                             <i class="bi bi-youtube"></i>
                         </a>
-                        <a href="#tiktok" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white">
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-btn rounded-circle d-flex align-items-center justify-content-center text-white" title="TikTok">
                             <i class="bi bi-tiktok"></i>
                         </a>
                     </div>
@@ -349,11 +383,18 @@
 
         <!-- BẢN QUYỀN CUỐI TRANG -->
         <div class="border-top border-slate-800 py-3 bg-slate-950">
-            <div class="container d-flex flex-wrap justify-content-between align-items-center small text-slate-500">
-                <div>&copy; 2026 TechStore. All rights reserved. Xây dựng bằng ASP.NET Core (.NET 8.0).</div>
-                <div class="d-flex gap-3">
-                    <a asp-controller="Home" asp-action="Privacy" class="text-slate-500 text-decoration-none hover-white">Điều khoản sử dụng</a>
-                    <a asp-controller="Home" asp-action="Privacy" class="text-slate-500 text-decoration-none hover-white">Chính sách bảo mật</a>
+            <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-center gap-2 small text-slate-500">
+                <div class="text-center text-lg-start">
+                    &copy; 2026 Công ty Cổ phần Thương mại Điện tử TechStore Việt Nam. GPĐKKD số 0318924510 do Sở KH & ĐT TP.HCM cấp.
+                </div>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a asp-controller="Home" asp-action="Terms" class="text-slate-400 text-decoration-none hover-white">Điều khoản sử dụng</a>
+                    <span class="text-slate-700">•</span>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-slate-400 text-decoration-none hover-white">Chính sách bảo mật</a>
+                    <span class="text-slate-700">•</span>
+                    <a asp-controller="Home" asp-action="Warranty" class="text-slate-400 text-decoration-none hover-white">Chính sách bảo hành & Đổi trả</a>
+                    <span class="text-slate-700">•</span>
+                    <a asp-controller="Home" asp-action="PaymentGuide" class="text-slate-400 text-decoration-none hover-white">Hướng dẫn thanh toán</a>
                 </div>
             </div>
         </div>

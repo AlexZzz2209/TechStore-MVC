@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <radialGradient id="kbStudio" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#090d16" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="kbShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#kbStudio)" rx="16"/>
+  <ellipse cx="250" cy="295" rx="190" ry="25" fill="#000000" opacity="0.6" filter="blur(10px)"/>
+
+  <g filter="url(#kbShadow)">
+    <!-- CNC Aluminum Beveled Chassis (75% Compact) -->
+    <rect x="65" y="75" width="370" height="205" rx="14" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/>
+
+    <!-- Key Well (Gasket Mount Inset) -->
+    <rect x="76" y="86" width="348" height="183" rx="8" fill="#090d16" stroke="#1e293b" stroke-width="1.5"/>
+
+    <!-- Rotary Encoder Knob (Top Right) -->
+    <circle cx="406" cy="104" r="11" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+    <circle cx="406" cy="104" r="7" fill="#38bdf8"/>
+    <circle cx="406" cy="104" r="3" fill="#ffffff" opacity="0.8"/>
+
+    <!-- Key Rows Simulation (75% Layout) -->
+    <!-- Function Row 1 -->
+    <rect x="85" y="94" width="22" height="18" rx="3.5" fill="#38bdf8"/> <!-- ESC -->
+    <g fill="#1e293b" stroke="#334155" stroke-width="0.8">
+      <rect x="112" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="136" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="160" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="184" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="212" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="236" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="260" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="284" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="312" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="336" y="94" width="20" height="18" rx="3.5"/>
+      <rect x="360" y="94" width="20" height="18" rx="3.5"/>
+    </g>
+
+    <!-- Number Row 2 -->
+    <g fill="#0f172a" stroke="#334155" stroke-width="0.8">
+      <rect x="85" y="117" width="288" height="20" rx="3.5"/>
+      <rect x="378" y="117" width="18" height="20" rx="3.5"/>
+      <rect x="400" y="117" width="18" height="20" rx="3.5" fill="#38bdf8"/> <!-- Del -->
+    </g>
+
+    <!-- QWERTY Row 3 -->
+    <g fill="#0f172a" stroke="#334155" stroke-width="0.8">
+      <rect x="85" y="141" width="298" height="20" rx="3.5"/>
+      <rect x="400" y="141" width="18" height="20" rx="3.5"/> <!-- PgUp -->
+    </g>
+
+    <!-- Home Row 4 -->
+    <g fill="#0f172a" stroke="#334155" stroke-width="0.8">
+      <rect x="85" y="165" width="275" height="20" rx="3.5"/>
+      <rect x="365" y="165" width="28" height="20" rx="3.5" fill="#38bdf8"/> <!-- Enter -->
+      <rect x="400" y="165" width="18" height="20" rx="3.5"/> <!-- PgDn -->
+    </g>
+
+    <!-- Shift Row 5 -->
+    <g fill="#0f172a" stroke="#334155" stroke-width="0.8">
+      <rect x="85" y="189" width="300" height="20" rx="3.5"/>
+      <rect x="390" y="213" width="18" height="18" rx="3.5" fill="#38bdf8"/> <!-- Up -->
+    </g>
+
+    <!-- Spacebar Row 6 -->
+    <rect x="85" y="213" width="24" height="20" rx="3.5" fill="#1e293b" stroke="#334155" stroke-width="0.8"/>
+    <rect x="113" y="213" width="24" height="20" rx="3.5" fill="#1e293b" stroke="#334155" stroke-width="0.8"/>
+    <rect x="141" y="213" width="28" height="20" rx="3.5" fill="#1e293b" stroke="#334155" stroke-width="0.8"/>
+    
+    <!-- Long Spacebar -->
+    <rect x="173" y="213" width="140" height="20" rx="4" fill="#38bdf8" stroke="#60a5fa" stroke-width="1"/>
+    
+    <!-- Modifiers & Arrow Keys -->
+    <rect x="317" y="213" width="24" height="20" rx="3.5" fill="#1e293b" stroke="#334155" stroke-width="0.8"/>
+    <rect x="368" y="234" width="18" height="18" rx="3.5" fill="#38bdf8"/> <!-- Left -->
+    <rect x="390" y="234" width="18" height="18" rx="3.5" fill="#38bdf8"/> <!-- Down -->
+    <rect x="412" y="234" width="18" height="18" rx="3.5" fill="#38bdf8"/> <!-- Right -->
+
+    <!-- RGB Under-key ambient slit -->
+    <line x1="88" y1="258" x2="412" y2="258" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  </g>
+
+  <!-- Tag Pill -->
+  <rect x="120" y="336" width="260" height="26" rx="13" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="250" y="353" font-family="'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#60a5fa" text-anchor="middle" letter-spacing="1">KEYCHRON Q1 PRO • SHELL WHITE (QMK/VIA)</text>
+</svg>

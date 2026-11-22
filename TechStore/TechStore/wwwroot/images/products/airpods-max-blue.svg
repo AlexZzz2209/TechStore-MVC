@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="100%" height="100%">
+  <defs>
+    <radialGradient id="hpStudio" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.85"/>
+      <stop offset="65%" stop-color="#090d16" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="metalArm" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <filter id="hpShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#hpStudio)" rx="16"/>
+  <ellipse cx="250" cy="315" rx="160" ry="22" fill="#000000" opacity="0.6" filter="blur(9px)"/>
+
+  <g filter="url(#hpShadow)">
+    <!-- Headband Stainless Steel Arch -->
+    <path d="M 160 170 C 160 60, 340 60, 340 170" fill="none" stroke="url(#metalArm)" stroke-width="6"/>
+
+    <!-- Breathable Mesh Canopy Band -->
+    <path d="M 180 150 C 180 80, 320 80, 320 150" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 180 150 C 180 80, 320 80, 320 150" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+    <!-- Left Telescoping Arm -->
+    <rect x="156" y="160" width="8" height="40" rx="3" fill="url(#metalArm)"/>
+    <!-- Right Telescoping Arm -->
+    <rect x="336" y="160" width="8" height="40" rx="3" fill="url(#metalArm)"/>
+
+    <!-- Left Ear Cup (Anodized Aluminum Pill) -->
+    <g transform="translate(160, 235) rotate(10)">
+      <!-- Memory Foam Cushion -->
+      <rect x="-38" y="-55" width="26" height="105" rx="13" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+      <!-- Aluminum Shell -->
+      <rect x="-24" y="-52" width="46" height="100" rx="23" fill="#38bdf8" stroke="#64748b" stroke-width="1.8"/>
+    </g>
+
+    <!-- Right Ear Cup (Anodized Aluminum Pill) -->
+    <g transform="translate(340, 235) rotate(-10)">
+      <!-- Memory Foam Cushion -->
+      <rect x="12" y="-55" width="26" height="105" rx="13" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+      <!-- Aluminum Shell -->
+      <rect x="-22" y="-52" width="46" height="100" rx="23" fill="#38bdf8" stroke="#64748b" stroke-width="1.8"/>
+      <!-- Digital Crown -->
+      <rect x="-4" y="-56" width="10" height="6" rx="2" fill="#cbd5e1"/>
+      <!-- Noise Control Button -->
+      <rect x="-18" y="-55" width="8" height="4" rx="1.5" fill="#94a3b8"/>
+      <!-- USB-C Port Hint at bottom -->
+      <ellipse cx="1" cy="48" rx="4" ry="2" fill="#0f172a"/>
+    </g>
+  </g>
+
+  <!-- Tag Pill -->
+  <rect x="120" y="340" width="260" height="26" rx="13" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="250" y="357" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#94a3b8" text-anchor="middle" letter-spacing="1">AIRPODS MAX (USB-C) • SKY BLUE</text>
+</svg>
