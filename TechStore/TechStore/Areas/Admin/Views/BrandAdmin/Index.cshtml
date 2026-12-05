@@ -1,0 +1,164 @@
+@model TechStore.Areas.Admin.ViewModels.BrandAdminIndexVM
+@{
+    ViewData["Title"] = "Quản lý Thương hiệu";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="fw-bold mb-0">Quản lý Thương hiệu</h2>
+    <a asp-area="Admin" asp-controller="BrandAdmin" asp-action="Create"
+       class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle-fill"></i> Thêm thương hiệu mới
+    </a>
+</div>
+
+@* ── Thanh tìm kiếm ── *@
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-7">
+                <label class="form-label small fw-semibold text-muted">Tìm kiếm</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Tên thương hiệu..." value="@Model.SearchKeyword" />
+                </div>
+            </div>
+            <div class="col-md-5 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-funnel me-1"></i>Lọc
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ── Bảng danh sách ── *@
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if (!Model.Brands.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-award fs-1 d-block mb-2"></i>
+                Không tìm thấy thương hiệu nào.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:80px;">Logo</th>
+                            <th>Tên thương hiệu</th>
+                            <th>Slug</th>
+                            <th class="text-center">Sản phẩm</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center" style="width:140px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var brand in Model.Brands)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(brand.LogoUrl))
+                                    {
+                                        <img src="@brand.LogoUrl"
+                                             alt="@brand.BrandName"
+                                             style="width:52px;height:52px;object-fit:contain;"
+                                             class="rounded-2 bg-light p-1 border"
+                                             onerror="this.src='/images/placeholder.svg'" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-2 bg-light border d-flex align-items-center justify-content-center text-muted"
+                                             style="width:52px;height:52px;">
+                                            <i class="bi bi-award"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@brand.BrandName</div>
+                                    @if (!string.IsNullOrEmpty(brand.Description))
+                                    {
+                                        <div class="text-muted small" style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                            @brand.Description
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <code class="small text-secondary">@brand.Slug</code>
+                                </td>
+                                <td class="text-center">
+                                    @if (brand.ProductCount > 0)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                            @brand.ProductCount sản phẩm
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                            Chưa có
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (brand.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            Đang hiển thị
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            Ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex gap-1 justify-content-center">
+                                        <a asp-area="Admin" asp-controller="BrandAdmin" asp-action="Edit"
+                                           asp-route-id="@brand.BrandId"
+                                           class="btn btn-sm btn-outline-primary" title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                        <form asp-area="Admin" asp-controller="BrandAdmin" asp-action="Delete"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirmDelete('@brand.BrandName', @brand.ProductCount)">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@brand.BrandId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="px-4 py-2 text-muted small border-top">
+                Tổng cộng <strong>@Model.Brands.Count</strong> thương hiệu.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function confirmDelete(name, productCount) {
+    if (productCount > 0) {
+        alert(`Không thể xóa thương hiệu "${name}" vì đang có ${productCount} sản phẩm.\nVui lòng chuyển hoặc xóa các sản phẩm trước.`);
+        return false;
+    }
+    return confirm(`Bạn có chắc muốn xóa thương hiệu "${name}"?\nHành động này không thể hoàn tác!`);
+}
+</script>
+}

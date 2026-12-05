@@ -1,0 +1,61 @@
+@model TechStore.Areas.Admin.ViewModels.BrandAdminFormVM
+@{
+    ViewData["Title"] = "Thêm thương hiệu mới";
+}
+
+@* ── Breadcrumb / tiêu đề ── *@
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a asp-area="Admin" asp-controller="BrandAdmin" asp-action="Index"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+    <h2 class="fw-bold mb-0">Thêm thương hiệu mới</h2>
+</div>
+
+<form asp-area="Admin" asp-controller="BrandAdmin" asp-action="Create"
+      method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="BrandId" />
+    <partial name="_BrandFormFields" model="Model" />
+</form>
+
+@section Scripts {
+<script>
+function previewLogo(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = document.getElementById('logoPreview');
+            const placeholder = document.getElementById('logoPlaceholder');
+            preview.src = e.target.result;
+            preview.classList.remove('d-none');
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+const nameInput = document.querySelector('input[name="BrandName"]');
+const slugInput = document.getElementById('slugInput');
+
+if (nameInput && slugInput) {
+    nameInput.addEventListener('input', function () {
+        if (slugInput.value.trim() === '') {
+            slugInput.placeholder = generateSlug(this.value) || 'tu-dong-tao-neu-de-trong';
+        }
+    });
+}
+
+function generateSlug(text) {
+    return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+}
+</script>
+}

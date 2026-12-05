@@ -1,0 +1,189 @@
+@model TechStore.Areas.Admin.ViewModels.CategoryAdminFormVM
+@{
+    bool isEdit = Model.CategoryId > 0;
+    ViewData["Title"] = isEdit ? "Sửa danh mục" : "Thêm danh mục mới";
+}
+
+@* ── Breadcrumb / tiêu đề ── *@
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a asp-area="Admin" asp-controller="CategoryAdmin" asp-action="Index"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+    <h2 class="fw-bold mb-0">@(isEdit ? "Sửa danh mục" : "Thêm danh mục mới")</h2>
+</div>
+
+<form asp-area="Admin" asp-controller="CategoryAdmin" asp-action="Save"
+      method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="CategoryId" />
+
+    <div class="row g-4">
+
+        @* ── Cột trái: thông tin chính ── *@
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>Thông tin danh mục
+                    </h5>
+                </div>
+                <div class="card-body">
+
+                    @* Tên danh mục *@
+                    <div class="mb-3">
+                        <label asp-for="CategoryName" class="form-label fw-semibold">
+                            Tên danh mục <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="CategoryName" class="form-control"
+                               placeholder="VD: Điện thoại, Laptop..." />
+                        <span asp-validation-for="CategoryName" class="text-danger small"></span>
+                    </div>
+
+                    @* Slug *@
+                    <div class="mb-3">
+                        <label asp-for="Slug" class="form-label fw-semibold">
+                            Slug (URL)
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text text-muted small">/danh-muc/</span>
+                            <input asp-for="Slug" class="form-control"
+                                   placeholder="tu-dong-tao-neu-de-trong" id="slugInput" />
+                        </div>
+                        <div class="form-text">Để trống sẽ tự động sinh từ tên danh mục.</div>
+                        <span asp-validation-for="Slug" class="text-danger small"></span>
+                    </div>
+
+                    @* Mô tả *@
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"
+                                  placeholder="Mô tả ngắn về danh mục..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    @* Thứ tự hiển thị *@
+                    <div class="mb-0">
+                        <label asp-for="DisplayOrder" class="form-label fw-semibold">Thứ tự hiển thị</label>
+                        <input asp-for="DisplayOrder" type="number" class="form-control" style="max-width:160px;"
+                               min="0" placeholder="0" />
+                        <div class="form-text">Số càng nhỏ hiển thị càng trước.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── Cột phải: ảnh & cài đặt ── *@
+        <div class="col-lg-4">
+
+            @* Card ảnh *@
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-image me-2 text-primary"></i>Ảnh danh mục
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @* Preview *@
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" alt="Ảnh danh mục"
+                             class="img-fluid rounded-2 mb-3 w-100"
+                             style="max-height:200px;object-fit:cover;"
+                             id="imagePreview"
+                             onerror="this.src='/images/categories/category-sample.svg'" />
+                    }
+                    else
+                    {
+                        <div class="bg-light rounded-2 d-flex align-items-center justify-content-center mb-3"
+                             style="height:150px;" id="imagePlaceholder">
+                            <i class="bi bi-image text-muted fs-1"></i>
+                        </div>
+                        <img src="" alt="" class="img-fluid rounded-2 mb-3 w-100 d-none"
+                             style="max-height:200px;object-fit:cover;" id="imagePreview" />
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Upload ảnh từ máy tính</label>
+                        <input type="file" name="ImageFile" class="form-control form-control-sm"
+                               accept="image/*" onchange="previewImage(this)" />
+                    </div>
+                    <div>
+                        <label asp-for="ImageUrl" class="form-label small fw-semibold">Hoặc nhập URL ảnh</label>
+                        <input asp-for="ImageUrl" class="form-control form-control-sm"
+                               placeholder="https://..." />
+                    </div>
+                </div>
+            </div>
+
+            @* Card cài đặt *@
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-gear me-2 text-primary"></i>Cài đặt
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold">Hiển thị danh mục</label>
+                        <div class="text-muted small">Danh mục sẽ xuất hiện trên trang bán hàng</div>
+                    </div>
+                </div>
+            </div>
+
+            @* Nút lưu *@
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-floppy-fill"></i>
+                    @(isEdit ? "Lưu thay đổi" : "Thêm danh mục")
+                </button>
+                <a asp-area="Admin" asp-controller="CategoryAdmin" asp-action="Index"
+                   class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+// Preview ảnh khi chọn file
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = document.getElementById('imagePreview');
+            const placeholder = document.getElementById('imagePlaceholder');
+            preview.src = e.target.result;
+            preview.classList.remove('d-none');
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Tự động gợi ý slug khi nhập tên (chỉ khi slug đang trống)
+const nameInput = document.querySelector('input[name="CategoryName"]');
+const slugInput = document.getElementById('slugInput');
+
+if (nameInput && slugInput) {
+    nameInput.addEventListener('input', function () {
+        if (slugInput.value.trim() === '') {
+            slugInput.placeholder = generateSlug(this.value) || 'tu-dong-tao-neu-de-trong';
+        }
+    });
+}
+
+function generateSlug(text) {
+    return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+}
+</script>
+}

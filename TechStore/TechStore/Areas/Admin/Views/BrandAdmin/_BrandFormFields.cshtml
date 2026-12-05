@@ -1,0 +1,118 @@
+@model TechStore.Areas.Admin.ViewModels.BrandAdminFormVM
+@{
+    bool isEdit = Model.BrandId > 0;
+}
+
+<div class="row g-4">
+    @* ── Cột trái: thông tin chính ── *@
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>Thông tin thương hiệu
+                </h5>
+            </div>
+            <div class="card-body">
+                @* Tên thương hiệu *@
+                <div class="mb-3">
+                    <label asp-for="BrandName" class="form-label fw-semibold">
+                        Tên thương hiệu <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="BrandName" class="form-control"
+                           placeholder="VD: Apple, Samsung, ASUS..." />
+                    <span asp-validation-for="BrandName" class="text-danger small"></span>
+                </div>
+
+                @* Slug *@
+                <div class="mb-3">
+                    <label asp-for="Slug" class="form-label fw-semibold">
+                        Slug (URL)
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text text-muted small">/thuong-hieu/</span>
+                        <input asp-for="Slug" class="form-control"
+                               placeholder="tu-dong-tao-neu-de-trong" id="slugInput" />
+                    </div>
+                    <div class="form-text">Để trống sẽ tự động sinh từ tên thương hiệu.</div>
+                    <span asp-validation-for="Slug" class="text-danger small"></span>
+                </div>
+
+                @* Mô tả *@
+                <div class="mb-0">
+                    <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control" rows="4"
+                              placeholder="Mô tả ngắn về thương hiệu..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── Cột phải: logo & cài đặt ── *@
+    <div class="col-lg-4">
+        @* Card logo *@
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-image me-2 text-primary"></i>Logo thương hiệu
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl" alt="Logo thương hiệu"
+                         class="img-fluid rounded-2 mb-3 w-100 bg-light p-2 border"
+                         style="max-height:180px;object-fit:contain;"
+                         id="logoPreview"
+                         onerror="this.src='/images/placeholder.svg'" />
+                }
+                else
+                {
+                    <div class="bg-light rounded-2 d-flex align-items-center justify-content-center mb-3 border"
+                         style="height:150px;" id="logoPlaceholder">
+                        <i class="bi bi-award text-muted fs-1"></i>
+                    </div>
+                    <img src="" alt="" class="img-fluid rounded-2 mb-3 w-100 bg-light p-2 border d-none"
+                         style="max-height:180px;object-fit:contain;" id="logoPreview" />
+                }
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Upload logo từ máy tính</label>
+                    <input type="file" name="LogoFile" class="form-control form-control-sm"
+                           accept="image/*" onchange="previewLogo(this)" />
+                </div>
+                <div>
+                    <label asp-for="LogoUrl" class="form-label small fw-semibold">Hoặc nhập URL logo</label>
+                    <input asp-for="LogoUrl" class="form-control form-control-sm"
+                           placeholder="https://... hoặc /images/brands/..." />
+                </div>
+            </div>
+        </div>
+
+        @* Card cài đặt *@
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-gear me-2 text-primary"></i>Cài đặt
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+                    <label asp-for="IsActive" class="form-check-label fw-semibold">Hiển thị thương hiệu</label>
+                    <div class="text-muted small">Thương hiệu sẽ xuất hiện trên trang bán hàng</div>
+                </div>
+            </div>
+        </div>
+
+        @* Nút lưu *@
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-floppy-fill"></i>
+                @(isEdit ? "Lưu thay đổi" : "Thêm thương hiệu")
+            </button>
+            <a asp-area="Admin" asp-controller="BrandAdmin" asp-action="Index"
+               class="btn btn-outline-secondary">Hủy</a>
+        </div>
+    </div>
+</div>
