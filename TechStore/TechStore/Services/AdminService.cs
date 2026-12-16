@@ -396,6 +396,299 @@ public class AdminService : IAdminService
         }
     }
 
+    // ─────────────────────────── CATEGORIES ───────────────────────────
+
+    public async Task<CategoryAdminIndexVM> GetCategoryListAsync(string? search)
+    {
+        var query = _context.Categories
+            .AsNoTracking()
+            .Include(c => c.Products)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(c => c.CategoryName.Contains(search) || c.Slug.Contains(search));
+
+        var categories = await query
+            .OrderBy(c => c.DisplayOrder)
+            .ThenBy(c => c.CategoryName)
+            .Select(c => new CategoryAdminListVM
+            {
+                CategoryId = c.CategoryId,
+                CategoryName = c.CategoryName,
+                Slug = c.Slug,
+                Description = c.Description,
+                ImageUrl = c.ImageUrl,
+                DisplayOrder = c.DisplayOrder,
+                IsActive = c.IsActive,
+                ProductCount = c.Products.Count,
+                CreatedAt = c.CreatedAt
+            })
+            .ToListAsync();
+
+        return new CategoryAdminIndexVM
+        {
+            Categories = categories,
+            SearchKeyword = search
+        };
+    }
+
+    public async Task<CategoryAdminFormVM?> GetCategoryFormAsync(int categoryId)
+    {
+        var category = await _context.Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.CategoryId == categoryId);
+
+        if (category == null) return null;
+
+        return new CategoryAdminFormVM
+        {
+            CategoryId = category.CategoryId,
+            CategoryName = category.CategoryName,
+            Slug = category.Slug,
+            Description = category.Description,
+            ImageUrl = category.ImageUrl,
+            DisplayOrder = category.DisplayOrder,
+            IsActive = category.IsActive
+        };
+    }
+
+    public async Task<(bool Success, string Message)> SaveCategoryAsync(CategoryAdminFormVM model, string webRootPath)
+    {
+        try
+        {
+            string? imageUrl = string.IsNullOrWhiteSpace(model.ImageUrl) ? null : model.ImageUrl.Trim();
+            if (model.ImageFile != null && model.ImageFile.Length > 0)
+            {
+                var imagesFolder = Path.Combine(webRootPath, "images", "categories");
+                if (!Directory.Exists(imagesFolder))
+                    Directory.CreateDirectory(imagesFolder);
+
+                var ext = Path.GetExtension(model.ImageFile.FileName);
+                var fileName = $"{Guid.NewGuid()}{ext}";
+                var filePath = Path.Combine(imagesFolder, fileName);
+                await using var stream = new FileStream(filePath, FileMode.Create);
+                await model.ImageFile.CopyToAsync(stream);
+                imageUrl = $"/images/categories/{fileName}";
+            }
+
+            var slug = string.IsNullOrWhiteSpace(model.Slug)
+                ? GenerateSlug(model.CategoryName)
+                : GenerateSlug(model.Slug);
+
+            var slugExists = await _context.Categories
+                .AnyAsync(c => c.Slug == slug && c.CategoryId != model.CategoryId);
+
+            if (slugExists)
+                return (false, $"Slug \"{slug}\" đã tồn tại. Vui lòng chọn tên hoặc slug khác.");
+
+            if (model.CategoryId == 0)
+            {
+                var category = new Category
+                {
+                    CategoryName = model.CategoryName.Trim(),
+                    Slug = slug,
+                    Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
+                    ImageUrl = imageUrl,
+                    DisplayOrder = model.DisplayOrder,
+                    IsActive = model.IsActive,
+                    CreatedAt = DateTime.Now
+                };
+                _context.Categories.Add(category);
+                await _context.SaveChangesAsync();
+                return (true, "Thêm danh mục thành công!");
+            }
+            else
+            {
+                var category = await _context.Categories
+                    .FirstOrDefaultAsync(c => c.CategoryId == model.CategoryId);
+
+                if (category == null)
+                    return (false, "Không tìm thấy danh mục.");
+
+                category.CategoryName = model.CategoryName.Trim();
+                category.Slug = slug;
+                category.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
+                if (imageUrl != null || model.ImageFile == null)
+                    category.ImageUrl = imageUrl;
+                category.DisplayOrder = model.DisplayOrder;
+                category.IsActive = model.IsActive;
+
+                await _context.SaveChangesAsync();
+                return (true, "Cập nhật danh mục thành công!");
+            }
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Lỗi: {ex.Message}");
+        }
+    }
+
+    public async Task<(bool Success, string Message)> DeleteCategoryAsync(int categoryId)
+    {
+        try
+        {
+            var hasProducts = await _context.Products.AnyAsync(p => p.CategoryId == categoryId);
+            if (hasProducts)
+                return (false, "Không thể xóa danh mục đang có sản phẩm. Vui lòng chuyển hoặc xóa các sản phẩm trước.");
+
+            var category = await _context.Categories.FirstOrDefaultAsync(c => c.CategoryId == categoryId);
+            if (category == null)
+                return (false, "Không tìm thấy danh mục.");
+
+            _context.Categories.Remove(category);
+            await _context.SaveChangesAsync();
+            return (true, "Đã xóa danh mục thành công.");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Lỗi khi xóa: {ex.Message}");
+        }
+    }
+
+    // ─────────────────────────── BRANDS ───────────────────────────
+
+    public async Task<BrandAdminIndexVM> GetBrandListAsync(string? search)
+    {
+        var query = _context.Brands
+            .AsNoTracking()
+            .Include(b => b.Products)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(b => b.BrandName.Contains(search) || b.Slug.Contains(search));
+
+        var brands = await query
+            .OrderBy(b => b.BrandName)
+            .Select(b => new BrandAdminListVM
+            {
+                BrandId = b.BrandId,
+                BrandName = b.BrandName,
+                Slug = b.Slug,
+                LogoUrl = b.LogoUrl,
+                Description = b.Description,
+                IsActive = b.IsActive,
+                ProductCount = b.Products.Count,
+                CreatedAt = b.CreatedAt
+            })
+            .ToListAsync();
+
+        return new BrandAdminIndexVM
+        {
+            Brands = brands,
+            SearchKeyword = search
+        };
+    }
+
+    public async Task<BrandAdminFormVM?> GetBrandFormAsync(int brandId)
+    {
+        var brand = await _context.Brands
+            .AsNoTracking()
+            .FirstOrDefaultAsync(b => b.BrandId == brandId);
+
+        if (brand == null) return null;
+
+        return new BrandAdminFormVM
+        {
+            BrandId = brand.BrandId,
+            BrandName = brand.BrandName,
+            Slug = brand.Slug,
+            Description = brand.Description,
+            LogoUrl = brand.LogoUrl,
+            IsActive = brand.IsActive
+        };
+    }
+
+    public async Task<(bool Success, string Message)> SaveBrandAsync(BrandAdminFormVM model, string webRootPath)
+    {
+        try
+        {
+            string? logoUrl = string.IsNullOrWhiteSpace(model.LogoUrl) ? null : model.LogoUrl.Trim();
+            if (model.LogoFile != null && model.LogoFile.Length > 0)
+            {
+                var brandsFolder = Path.Combine(webRootPath, "images", "brands");
+                if (!Directory.Exists(brandsFolder))
+                    Directory.CreateDirectory(brandsFolder);
+
+                var ext = Path.GetExtension(model.LogoFile.FileName);
+                var fileName = $"{Guid.NewGuid()}{ext}";
+                var filePath = Path.Combine(brandsFolder, fileName);
+                await using var stream = new FileStream(filePath, FileMode.Create);
+                await model.LogoFile.CopyToAsync(stream);
+                logoUrl = $"/images/brands/{fileName}";
+            }
+
+            var slug = string.IsNullOrWhiteSpace(model.Slug)
+                ? GenerateSlug(model.BrandName)
+                : GenerateSlug(model.Slug);
+
+            var slugExists = await _context.Brands
+                .AnyAsync(b => b.Slug == slug && b.BrandId != model.BrandId);
+
+            if (slugExists)
+                return (false, $"Slug \"{slug}\" đã tồn tại. Vui lòng chọn tên hoặc slug khác.");
+
+            if (model.BrandId == 0)
+            {
+                var brand = new Brand
+                {
+                    BrandName = model.BrandName.Trim(),
+                    Slug = slug,
+                    LogoUrl = logoUrl,
+                    Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
+                    IsActive = model.IsActive,
+                    CreatedAt = DateTime.Now
+                };
+                _context.Brands.Add(brand);
+                await _context.SaveChangesAsync();
+                return (true, "Thêm thương hiệu thành công!");
+            }
+            else
+            {
+                var brand = await _context.Brands
+                    .FirstOrDefaultAsync(b => b.BrandId == model.BrandId);
+
+                if (brand == null)
+                    return (false, "Không tìm thấy thương hiệu.");
+
+                brand.BrandName = model.BrandName.Trim();
+                brand.Slug = slug;
+                if (logoUrl != null || model.LogoFile == null)
+                    brand.LogoUrl = logoUrl;
+                brand.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
+                brand.IsActive = model.IsActive;
+
+                await _context.SaveChangesAsync();
+                return (true, "Cập nhật thương hiệu thành công!");
+            }
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Lỗi: {ex.Message}");
+        }
+    }
+
+    public async Task<(bool Success, string Message)> DeleteBrandAsync(int brandId)
+    {
+        try
+        {
+            var hasProducts = await _context.Products.AnyAsync(p => p.BrandId == brandId);
+            if (hasProducts)
+                return (false, "Không thể xóa thương hiệu đang có sản phẩm. Vui lòng chuyển hoặc xóa các sản phẩm trước.");
+
+            var brand = await _context.Brands.FirstOrDefaultAsync(b => b.BrandId == brandId);
+            if (brand == null)
+                return (false, "Không tìm thấy thương hiệu.");
+
+            _context.Brands.Remove(brand);
+            await _context.SaveChangesAsync();
+            return (true, "Đã xóa thương hiệu thành công.");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Lỗi khi xóa: {ex.Message}");
+        }
+    }
+
     // ─────────────────────────── ORDERS ───────────────────────────
 
     public async Task<OrderAdminIndexVM> GetOrderListAsync(string? status)

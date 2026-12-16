@@ -18,8 +18,8 @@ public class OrderSuccessVM
     // Hỗ trợ VietQR
     public string VietQrUrl { get; set; } = string.Empty;
     public string BankName { get; set; } = "MB Bank (Ngân hàng Quân Đội)";
-    public string BankAccount { get; set; } = "0000000000";
-    public string AccountHolder { get; set; } = "TECHSTORE VIETNAM";
+    public string BankAccount { get; set; } = "7922092007";
+    public string AccountHolder { get; set; } = "NGUYEN TRONG TOAN";
 
     public List<UserOrderDetailItemVM> Items { get; set; } = new();
 }

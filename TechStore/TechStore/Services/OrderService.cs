@@ -140,7 +140,7 @@ public class OrderService : IOrderService
 
         var amountLong = (long)order.TotalAmount;
         var encodedAddInfo = Uri.EscapeDataString(order.OrderCode);
-        var vietQrUrl = $"https://img.vietqr.io/image/MB-0000000000-compact2.png?amount={amountLong}&addInfo={encodedAddInfo}";
+        var vietQrUrl = $"https://img.vietqr.io/image/MB-7922092007-compact2.png?amount={amountLong}&addInfo={encodedAddInfo}&accountName=NGUYEN%20TRONG%20TOAN";
 
         return new OrderSuccessVM
         {
@@ -158,8 +158,8 @@ public class OrderService : IOrderService
             CreatedAt = order.CreatedAt,
             VietQrUrl = vietQrUrl,
             BankName = "MB Bank (Ngân hàng Quân Đội)",
-            BankAccount = "0000000000",
-            AccountHolder = "TECHSTORE VIETNAM",
+            BankAccount = "7922092007",
+            AccountHolder = "NGUYEN TRONG TOAN",
             Items = order.OrderDetails.Select(d => new UserOrderDetailItemVM
             {
                 ProductName = d.ProductName,

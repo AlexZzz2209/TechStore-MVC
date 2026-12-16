@@ -9,7 +9,7 @@ namespace TechStore.Areas.Admin.Controllers;
 [Authorize(Roles = "Admin")]
 public class BrandAdminController : Controller
 {
-    private readonly IAdminService _adminService;
+    private readonly IAdminService _adminService;//gọi tới AdminService.cs để xử lý cơ sở dữ liệu.
     private readonly IWebHostEnvironment _env;
 
     public BrandAdminController(IAdminService adminService, IWebHostEnvironment env)
@@ -33,7 +33,7 @@ public class BrandAdminController : Controller
 
     // POST: /Admin/BrandAdmin/Create
     [HttpPost]
-    [ValidateAntiForgeryToken]
+    [ValidateAntiForgeryToken]//kiểm tra token chống giả mạo
     public async Task<IActionResult> Create(BrandAdminFormVM model)
     {
         ModelState.Remove("LogoFile");
